@@ -8,6 +8,7 @@
         "sources": ["https://learn.chatgpt.com/docs/agent-configuration/agents-md", "https://learn.chatgpt.com/docs/build-skills", "https://learn.chatgpt.com/docs/agent-configuration/subagents"],
         "activation": "unverified"
       },
+      "headless": {"command": ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "--sandbox", "read-only", "{prompt}"], "tools": "available", "evidence": "codex-cli 0.164.0 exec --help", "date": "2026-12-04"},
       "entries": [],
       "detect": [".codex/"]
     },
@@ -18,6 +19,7 @@
         "sources": ["https://code.claude.com/docs/en/memory", "https://code.claude.com/docs/en/skills", "https://code.claude.com/docs/en/hooks"],
         "activation": "unverified"
       },
+      "headless": {"command": ["claude", "-p", "{prompt}", "--tools", "", "--disallowedTools", "mcp__*"], "tools": "disabled", "evidence": "https://code.claude.com/docs/en/cli-reference and https://code.claude.com/docs/en/headless", "date": "2026-12-04"},
       "entries": ["CLAUDE.md"],
       "skills_copy": ".claude/skills/",
       "scoped_rules": {"directory": ".claude/rules/", "format": "claude-paths"},
@@ -30,6 +32,7 @@
         "sources": [],
         "activation": "unverified"
       },
+      "headless": {"command": ["kimi", "-p", "{prompt}"], "tools": "available", "evidence": "kimi 0.31.1 --help", "date": "2026-12-04"},
       "entries": ["KIMI.md"],
       "detect": ["KIMI.md"]
     },
@@ -50,6 +53,7 @@
         "sources": ["https://geminicli.com/docs/get-started/configuration"],
         "activation": "unverified"
       },
+      "headless": {"command": ["gemini", "-p", "{prompt}"], "tools": "available", "evidence": "https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/headless.md", "date": "2026-12-04"},
       "entries": ["GEMINI.md"],
       "ignore_file": ".geminiignore",
       "detect": ["GEMINI.md", ".gemini/"]

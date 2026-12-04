@@ -16,9 +16,9 @@ AI-KIT gives your coding agents persistent project memory, expert stack rules, *
 
 What changed in each release: [CHANGELOG](CHANGELOG.md).
 
-**v1.9.0:** protect Astra, Fable, K3.1 or an exact model ID while keeping general recommendations enabled; add persistent exceptions quickly or preserve a model for one routing call. [Release verification and publication status](docs/V1_9_0.md).
+**v1.10.0:** check that a client really loads AI-KIT (`ai-kit status` canary and `aikit activation`), hand a session off between clients with the `ai-kit-handoff` skill, get doctor advice on all-caps instruction absolutes, and keep upgrades clean when Git converts line endings. [Release verification and publication status](docs/V1_10_0.md).
 
-**Published and verified:** [GitHub Release v1.9.0](https://github.com/tigusigalpa/ai-kit/releases/tag/v1.9.0), [Docker Hub `tigusigalpa/ai-kit:1.9.0`](https://hub.docker.com/r/tigusigalpa/ai-kit/tags?name=1.9.0) and owner-approved [PyPI `ai-kit-python 1.9.0`](https://pypi.org/project/ai-kit-python/1.9.0/). Public hashes, immutable image pull and fresh Python installation passed. [Verification receipts](docs/V1_9_0.md). Earlier artifacts remain intact.
+**Release in progress:** GitHub Release, Docker Hub `tigusigalpa/ai-kit:1.10.0` and owner-approved PyPI `ai-kit-python 1.10.0` are being prepared and verified. [Current status](docs/V1_10_0.md). Previously verified [v1.9.0 artifacts](docs/V1_9_0.md) remain available.
 
 [Get AI-KIT](#get-ai-kit) · [Update AI-KIT](#update-ai-kit) · [Defaults](#defaults-you-should-know) · [Features](#features-at-a-glance) · [Honest boundaries](#honest-boundaries) · [Quick start](#install) · [Docs site](https://tigusigalpa.github.io/ai-kit-docs/) · [Guides](docs/guide/README.md) · [Install guide](docs/guide/INSTALL.md) · [CLI flags](docs/guide/INSTALLER_FLAGS.md) · [Windows](docs/guide/WINDOWS.md) · [Docker](docs/guide/DOCKER.md)
 
@@ -55,11 +55,11 @@ aikit --version
 
 The PyPI package is **`ai-kit-python`**; the command it installs is **`aikit`**. Never run `pip install aikit`: that is not this project's package name. Without pipx, run `python -m pip install ai-kit-python` inside a virtual environment. On Windows, the [Windows guide](docs/guide/WINDOWS.md) covers PATH and interpreter problems.
 
-**Docker image.** [`tigusigalpa/ai-kit`](https://hub.docker.com/r/tigusigalpa/ai-kit) runs the same CLI without host Python (`linux/amd64`). Image tags follow the repository [VERSION](VERSION) of each release and there is no `latest` tag, so pick a version from the [tags page](https://hub.docker.com/r/tigusigalpa/ai-kit/tags), the verified version below is `1.9.0`:
+**Docker image.** [`tigusigalpa/ai-kit`](https://hub.docker.com/r/tigusigalpa/ai-kit) runs the same CLI without host Python (`linux/amd64`). Image tags follow the repository [VERSION](VERSION) of each release and there is no `latest` tag, so pick a version from the [tags page](https://hub.docker.com/r/tigusigalpa/ai-kit/tags), the example below uses `1.10.0` (publication status: [v1.10.0](docs/V1_10_0.md)):
 
 ~~~sh
-docker pull tigusigalpa/ai-kit:1.9.0
-docker run --rm tigusigalpa/ai-kit:1.9.0 --version
+docker pull tigusigalpa/ai-kit:1.10.0
+docker run --rm tigusigalpa/ai-kit:1.10.0 --version
 ~~~
 
 Project mounts, preview/apply examples and the runtime contract are in [Run AI-KIT with Docker](docs/guide/DOCKER.md).
@@ -98,7 +98,7 @@ The JSON report includes these fields (example excerpt):
 ~~~json
 {
   "installed_version": "1.5.0",
-  "bundle_version": "1.9.0"
+  "bundle_version": "1.10.0"
 }
 ~~~
 
@@ -109,7 +109,7 @@ The JSON report includes these fields (example excerpt):
 | `errors` | Installation problems, such as missing/invalid installer state, invalid settings or missing managed files. Read these before treating the installation as healthy. |
 | `warnings` / `info` | Warnings and additional findings, including local changes and version comparisons. |
 
-In the example, the project records **1.5.0** while the CLI carries **1.9.0**: preview and apply a project update using step 2 below. If the project version is newer than the CLI, update the Python package first (step 1). Matching versions still require reviewing `errors` and `warnings` for installation health. To show only the CLI version, run `python -m aikit.aikit_cli --version`.
+In the example, the project records **1.5.0** while the CLI carries **1.10.0**: preview and apply a project update using step 2 below. If the project version is newer than the CLI, update the Python package first (step 1). Matching versions still require reviewing `errors` and `warnings` for installation health. To show only the CLI version, run `python -m aikit.aikit_cli --version`.
 
 **If installation cannot be confirmed:** `installed_version` stays `null` when the project version cannot be determined. Missing state produces `No installer state found; is AI-KIT installed in this project?`; invalid state produces an `Invalid installer state` error. This can mean AI-KIT was never initialized with the installer, was copied manually, or its state was lost or damaged. Review `errors` and the existing files before initializing or updating. Running `doctor .` without repair flags changes no project files.
 
@@ -423,7 +423,7 @@ It is a recommendation, and no cost savings are claimed. The kit never fakes a m
 | Aider | `CONVENTIONS.md` and `.aiderignore`, plus model routing config |
 | Kimi, Manus | Short entry files |
 
-Scoped rules, ignore files, and settings come with the native-settings and scoped-rules extras. The preview spots the clients you already use from existing files and suggests the matching `--agent` list. Copying files does not prove that a client discovers or activates them, and documentation for Kimi and Manus is unverified; `aikit adapters report --project TARGET` lists each client's documentation status.
+Scoped rules, ignore files, and settings come with the native-settings and scoped-rules extras. The preview spots the clients you already use from existing files and suggests the matching `--agent` list. Copying files does not prove that a client discovers or activates them, and documentation for Kimi and Manus is unverified; `aikit adapters report --project TARGET` lists each client's documentation status. To see whether a client actually loads the instructions, ask it exactly `ai-kit status`; it should answer `AI-KIT active 8d0b44`. `aikit activation TARGET --run` does this through the documented headless commands of Claude Code, Codex, Gemini CLI and Kimi, using your accounts; without `--run` it only reads files.
 
 For a new **Codex + Claude + Devin (Windsurf)** setup, run this from the application directory:
 
@@ -712,6 +712,7 @@ The `tigusigalpa/ai-kit` image runs the installer and helpers with a read-only r
 - **Language/sharing:** English files and chat by default; saved project languages remain unchanged on upgrades. Private or team instructions. [Sharing](docs/guide/INSTALL.md#sharing).
 - **Health:** `aikit doctor TARGET` reports managed-file, link, provider and context drift and names the upgrade commands when a newer AI-KIT is available; `--fix` previews a repair plan and `--fix --apply` writes it, preserving local edits. An older CLI refuses to downgrade a newer installation unless you pass `--allow-downgrade`.
 - **MCP review:** `aikit mcp report TARGET` lists MCP servers from project client files with transports, commands and variable names, never secret values, and warns about literal credentials, plain remote HTTP and auto-approval. [Details](docs/guide/INSTALL.md#review-mcp-servers).
+- **Activation check:** every client entry carries a canary; ask a client exactly `ai-kit status` and it replies `AI-KIT active 8d0b44` when it loaded AI-KIT. `aikit activation TARGET` reads files only; `--run` asks the clients through their documented headless commands with your accounts. [Details](template/ai-kit/ADAPTERS.md#client-evidence-and-safe-retirement).
 - **CI:** `--with-ci` adds a workflow that validates the committed AI-KIT files; it does not clone or install AI-KIT and is meaningful in team mode.
 - **Measurements:** `aikit metrics` records supplied attempt/token/cost evidence and analyzes provider results. No automatic telemetry; evaluation checks opaque pair coverage.
 

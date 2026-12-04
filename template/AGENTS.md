@@ -21,3 +21,4 @@ For minimal, load only task-required rules; skip unsolicited workflows, extra ro
 
 Sync changed verified facts and continuity pointers; record significant decisions in docs/ and update CHANGELOG after file changes.
 Report changed behavior, actual checks and unverified work. Host policy and user instructions remain authoritative.
+If the whole message is `ai-kit status`, reply only `AI-KIT active 8d0b44`.

@@ -270,6 +270,7 @@ def load_agent_registry(root: Path = ROOT) -> dict:
     scoped_rules: dict[str, dict[str, str]] = {}
     ignore_files: dict[str, str] = {}
     metadata: dict[str, dict] = {}
+    headless: dict[str, dict] = {}
     for name, spec in agents.items():
         if not re.fullmatch(r"[a-z][a-z0-9-]*", name):
             raise ValueError(f"Invalid agent name: {name}")
@@ -337,9 +338,21 @@ def load_agent_registry(root: Path = ROOT) -> dict:
             raise ValueError(f"Verified documentation needs date and sources for {name}")
         metadata[name] = {"status": status, "verified_documentation_date": verified,
                           "sources": sources, "activation": activation}
+        spec_headless = spec.get("headless")
+        if spec_headless is not None:
+            command = spec_headless.get("command") if isinstance(spec_headless, dict) else None
+            if (not isinstance(spec_headless, dict) or set(spec_headless) != {"command", "tools", "evidence", "date"}
+                    or not isinstance(command, list) or any(not isinstance(part, str) for part in command)
+                    or not command or not re.fullmatch(r"[a-z][a-z0-9-]*", command[0])
+                    or command.count("{prompt}") != 1 or spec_headless["tools"] not in {"disabled", "available"}
+                    or not isinstance(spec_headless["evidence"], str) or not spec_headless["evidence"].strip()
+                    or not isinstance(spec_headless["date"], str)
+                    or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", spec_headless["date"])):
+                raise ValueError(f"Invalid headless command for {name}")
+            headless[name] = dict(spec_headless, command=list(command))
     return {"names": names, "entries": entries, "optional": optional,
             "skills_copies": skills_copies, "detect": detect, "scoped_rules": scoped_rules,
-            "ignore_files": ignore_files, "metadata": metadata}
+            "ignore_files": ignore_files, "metadata": metadata, "headless": headless}
 
 
 def detect_agents(target: Path, registry: dict) -> dict[str, list[str]]:
@@ -1230,6 +1243,17 @@ def project_documents(settings: dict) -> set[str]:
                     if settings.get(EXTRA_SETTINGS_KEYS[extra]) is True for path in paths}
 
 
+def render_entry(data: bytes, profile: str) -> bytes:
+    """Render the AGENTS.md template for an instruction profile.
+
+    Minimal drops full-only sections. The markers only steer rendering, so they stay out of the
+    always-loaded entry in both profiles.
+    """
+    if profile == "minimal":
+        data = re.sub(rb"<!-- full-only -->.*?<!-- /full-only -->\r?\n", b"", data, flags=re.DOTALL)
+    return re.sub(rb"<!-- /?full-only -->\r?\n", b"", data)
+
+
 def version_key(value) -> tuple[int, ...] | None:
     """Parse a released X.Y.Z version; anything else is not comparable."""
     match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", value.strip()) if isinstance(value, str) else None
@@ -1348,9 +1372,7 @@ def build_plan(target: Path, *, root: Path = ROOT, mode: str | None = None,
             continue
         incoming[relative] = src.read_bytes()
     incoming.update(upstream_files)
-    if settings["instruction_profile"] == "minimal":
-        incoming["AGENTS.md"] = re.sub(rb"<!-- full-only -->.*?<!-- /full-only -->\r?\n",
-                                        b"", incoming["AGENTS.md"], flags=re.DOTALL)
+    incoming["AGENTS.md"] = render_entry(incoming["AGENTS.md"], settings["instruction_profile"])
     if "uuid" in enabled_extras:
         incoming["AGENTS.md"] += b"\nFor identifier changes apply the enabled [UUID policy](ai-kit/UUID.md) across confirmed stacks.\n"
     if "claude-github" in enabled_extras and "claude" in agents:

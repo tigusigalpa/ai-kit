@@ -13,6 +13,7 @@ import tempfile
 from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import activation
 import install
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -208,6 +209,16 @@ def agent_registry_links(root: Path) -> list[str]:
             if destination in destinations:
                 errors.append("Agent registry destination owned by multiple agents: " + destination)
             destinations.add(destination)
+    # Every startup entry carries the same activation canary, or imports AGENTS.md, which does.
+    sources = ["template/AGENTS.md"] + ["template/" + entry for entry in registry["entries"]]
+    sources += ["integrations/" + source for items in registry["optional"].values() for source, _ in items]
+    for relative in sources:
+        path = root / relative
+        if path.is_file():
+            text = path.read_text(encoding="utf-8")
+            if activation.CANARY_LINE not in text and not (
+                    relative != "template/AGENTS.md" and activation.IMPORT.search(text)):
+                errors.append("Client entry lacks the activation canary: " + relative)
     return errors
 
 

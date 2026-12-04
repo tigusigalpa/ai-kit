@@ -21,6 +21,9 @@ class DockerCleanupUpgradeTests(unittest.TestCase):
         self.paths = ("AGENTS.md", "ai-kit/CONTAINERS.md")
         self.current = {name: (self.source / "template" / name).read_bytes()
                         for name in self.paths}
+        # Installed bytes: the entry template is rendered for the default full profile.
+        self.installed = {name: install.render_entry(data, "full") if name == "AGENTS.md" else data
+                          for name, data in self.current.items()}
         # Simulate an older managed baseline without depending on a Git checkout.
         for name in self.paths:
             path = self.source / "template" / name
@@ -49,7 +52,7 @@ class DockerCleanupUpgradeTests(unittest.TestCase):
                 self.assertFalse(plan["conflicts"])
                 self.assertTrue(install.apply_plan(plan))
                 for name in self.paths:
-                    self.assertEqual((project / name).read_bytes(), self.current[name])
+                    self.assertEqual((project / name).read_bytes(), self.installed[name])
                     backups = list((project / "ai-kit/.upstream-cache/backups").glob("*/" + name))
                     self.assertEqual(len(backups), 1)
                     self.assertEqual(backups[0].read_bytes(), old[name])
@@ -69,10 +72,10 @@ class DockerCleanupUpgradeTests(unittest.TestCase):
         self.assertEqual((project / relative).read_bytes(), adapted)
         self.assertEqual((project / "ai-kit/.install-state.json").read_bytes(), state)
         candidate = project / plan["candidates"][relative]["path"]
-        self.assertEqual(candidate.read_bytes(), self.current[relative])
+        self.assertEqual(candidate.read_bytes(), self.installed[relative])
         manifest = json.loads((project / plan["candidates"][relative]["manifest"]).read_text(encoding="utf-8"))
         self.assertEqual(manifest["local_hash"], install.digest(adapted))
-        self.assertEqual(manifest["source_hash"], install.digest(self.current[relative]))
+        self.assertEqual(manifest["source_hash"], install.digest(self.installed[relative]))
 
     def test_locally_adapted_container_policy_requires_reconciliation(self):
         self.assert_local_policy_conflict("ai-kit/CONTAINERS.md")

@@ -85,6 +85,18 @@ class CheckerTests(unittest.TestCase):
         self.assertTrue(any(warning.endswith(str(guide)) for warning in warnings))
         self.assertTrue(any(warning.endswith(str(scoped_overview)) for warning in warnings))
 
+    def test_client_entries_must_carry_the_activation_canary(self):
+        for relative in ("template/AGENTS.md", "template/GEMINI.md", "integrations/ai-kit.mdc"):
+            with self.subTest(relative=relative):
+                path = self.root / relative
+                original = path.read_text(encoding="utf-8")
+                path.write_text(original.replace(check_kit.activation.CANARY_LINE, ""), encoding="utf-8")
+                try:
+                    self.assertIn("Client entry lacks the activation canary: " + relative, self.check())
+                finally:
+                    path.write_text(original, encoding="utf-8")
+        self.assertFalse([error for error in self.check() if "activation canary" in error])
+
     def test_root_changelog_has_a_larger_budget_than_ordinary_documents(self):
         changelog = self.root / "CHANGELOG.md"
         base = changelog.read_bytes() + b"\n"
