@@ -180,7 +180,7 @@ Exit codes: 0 success, 1 refusal, 2 unresolved conflicts. The installer works of
 
 ### Check project health
 
-Run `aikit doctor /path/to/project` (or `python scripts/doctor.py /path/to/project` from a checkout) anytime for a health report covering managed-file, link, provider and context drift.
+Run `aikit doctor /path/to/project` (or `python scripts/doctor.py /path/to/project` from a checkout) anytime for a health report covering managed-file, link, provider and context drift. It also lists all-caps absolutes such as `NEVER` or `IMPORTANT` outside code in always-loaded instruction files (AGENTS.md, CLAUDE.md, CLAUDE.local.md, client rule folders) as advice: give each rule its reason or the safe alternative, and enforce hard limits with client permissions. Files that declare RFC 2119 keywords are skipped.
 
 `aikit doctor /path/to/project --fix` previews a repair plan that restores missing/baseline files through the installer; nothing is written. `aikit doctor /path/to/project --fix --apply` writes that plan. Local edits are preserved and conflicts still need review. Earlier releases applied `--fix` directly.
 

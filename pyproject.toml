@@ -53,7 +53,7 @@ version = {file = ["VERSION"]}
 [tool.setuptools.exclude-package-data]
 aikit = [
     "AGENTS.md", "PROJECT_CONTEXT.md", "WIKI.md", "CLAUDE.local.md", "CLAUDE.md", "KIMI.md", "MANUS.md", "auth.json", ".netrc", ".pypirc", ".env", ".env.*",
-    "ai-kit/.metrics/*", "ai-kit/.memory/*", "ai-kit/.orchestration/*", "ai-kit/.tasks/*", "ai-kit/.upstream-cache/*", "ai-kit/.design/*", "docs/.private/*",
+    "ai-kit/.metrics/*", "ai-kit/.memory/*", "ai-kit/.handoff/*", "ai-kit/.orchestration/*", "ai-kit/.tasks/*", "ai-kit/.upstream-cache/*", "ai-kit/.design/*", "docs/.private/*",
     "**/.env", "**/.env.*", "**/auth.json", "**/.netrc", "**/.pypirc",
     "*.pem", "*.p12", "*.pfx", "id_rsa*", "id_ed25519*",
     "**/*.pem", "**/*.p12", "**/*.pfx", "**/id_rsa*", "**/id_ed25519*",

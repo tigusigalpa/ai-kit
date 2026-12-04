@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Core: when instructions or context contradict verified files, agents work from the files, name the discrepancy with paths and correct the context in the same task; authorization, security rules and explicit user requests are not overridden.
+
+- Add the user-invoked `ai-kit-handoff` workflow skill (source and Claude copies): it writes a private `ai-kit/.handoff/HANDOFF.md` with goal, Git state, verified work, decisions, dead ends, open questions and next steps, and resumes in any client after comparing branch/HEAD. The folder is ignored in private and team modes, preserved by upgrades, skipped by doctor link checks and excluded from sdist, wheel and image. [ADR 0020](docs/adr/0020-handoff-code-precedence-and-instruction-style.md).
+
+- `aikit doctor` reports all-caps absolutes (`NEVER`, `ALWAYS`, `MUST`, `DO NOT`, `IMPORTANT`, `CRITICAL`) outside code in always-loaded instruction files as advisory info, with paths and lines in `instruction_style`. RFC 2119 documents are skipped; templates are checked to stay free of them. [Install guide](docs/guide/INSTALL.md).
+
 - Treat managed files that differ from the recorded installation only in line endings as unchanged in upgrades, `doctor` and adapter retirement. Previously Git `core.autocrlf=true` in a team-mode project (pull, branch switch) turned unchanged files into "Modified after installation" warnings and upgrade conflicts. Content edits still conflict; existing state files stay valid. [Install guide](docs/guide/INSTALL.md).
 
 - Raise the root CHANGELOG budget to 64000 bytes; other documents keep 24000.

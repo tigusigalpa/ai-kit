@@ -36,7 +36,7 @@ def source_files(root: Path):
     for directory, dirs, files in os.walk(root, followlinks=False):
         dirs[:] = [d for d in dirs if d not in excluded]
         if Path(directory) == root / "ai-kit":
-            dirs[:] = [d for d in dirs if d not in {".metrics", ".memory", ".orchestration", ".tasks"}]
+            dirs[:] = [d for d in dirs if d not in {".metrics", ".memory", ".handoff", ".orchestration", ".tasks"}]
         for name in files:
             path = Path(directory) / name
             if path.parent == root and name in LOCAL_ONLY_FILES:
@@ -175,6 +175,7 @@ def visibility(root: Path, git: str) -> list[str]:
             for path in (".env", ".claude/settings.local.json", "ai-kit/.upstream-cache/a",
                          "ai-kit/.tasks/example.json", "ai-kit/.tasks/write.lock",
                          "ai-kit/.metrics/tasks.jsonl", "ai-kit/.metrics/write.lock", "ai-kit/.memory/session/imports/chat.json",
+                         "ai-kit/.handoff/HANDOFF.md",
                          "ai-kit/.design/screenshots/home.png", "ai-kit/.design/extractions/DESIGN.md",
                          "go-cache/a", "test.out", "__pycache__/a.pyc", ".idea/workspace.xml",
                          ".netrc", ".pypirc", ".aider.chat.history.md", ".aider.tags.cache.v4/a",

@@ -22,6 +22,8 @@ Requires Python 3.10+ and nothing else. Use a reviewed revision and a target pat
 2. **Apply** only after the user approves: the same command plus `--apply`; add `--check` to run the doctor. Exit codes: 0 success, 1 refusal, 2 unresolved conflicts.
 3. **Bootstrap**: run `/ai-kit-bootstrap` in Claude Code or `$ai-kit-bootstrap` in Codex; other clients use `BOOTSTRAP_PROMPT.md`. Bootstrap confirms installer drafts against manifests, CI, and runnable checks, then fills `PROJECT_CONTEXT.md` and `ai-kit/project.json`.
 
+Later sessions use `/ai-kit-review`, `/ai-kit-sync-context` and `/ai-kit-handoff` (private `ai-kit/.handoff/HANDOFF.md` for resuming in a fresh session or another client). The doctor also lists all-caps absolutes in always-loaded instruction files as advice.
+
 Existing project documents and context are preserved; customized instructions become conflict candidates; adapters are never deleted automatically.
 
 ## Options

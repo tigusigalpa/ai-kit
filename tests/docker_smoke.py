@@ -63,6 +63,7 @@ def context_smoke(source: Path, base: Path, builder: str | None) -> None:
                 ".codex/auth.json", ".aws/credentials", "private-helper.py",
                 "docs/.private/brief.txt", "docs/auth.json", "template/.env", "ai-kit/.metrics/tasks.jsonl",
                 "ai-kit/.tasks/example.json", "ai-kit/.orchestration/state.json", "ai-kit/.design/screenshots/private.png", "ai-kit/.memory/session/imports/private.json",
+                "ai-kit/.handoff/HANDOFF.md",
                 "scripts/__pycache__/private.pyc")
     for name in included + excluded:
         path = context / name

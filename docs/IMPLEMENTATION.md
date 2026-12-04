@@ -52,6 +52,7 @@ Defaults: English files and chat, owner Laravel conventions, explicit commits/pu
 | Optional visual workflow and UI implementation | [Web Design](../template/ai-kit/WEB-DESIGN.md), conditional [guides](../template/ai-kit/web-design); project-owned docs/design records actual choices/evidence |
 | Installation/upstream reconciliation | [Bootstrap](../template/ai-kit/BOOTSTRAP.md), [upstream](../template/ai-kit/UPSTREAM.md), installer state |
 | Current project facts and navigation | Installed PROJECT_CONTEXT, WIKI, and ai-kit/project.json |
+| Private session handoff and resume | [Handoff skill](../template/.agents/skills/ai-kit-handoff/SKILL.md); Core keeps facts and authorization |
 | Context maintenance procedure | [Continuity skill](../template/.agents/skills/project-continuity/SKILL.md) |
 
 Entry points link to policy owners; historical ADRs do not activate superseded rules.

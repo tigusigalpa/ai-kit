@@ -85,6 +85,8 @@ ai-kit/.metrics
 ai-kit/.metrics/**
 ai-kit/.memory
 ai-kit/.memory/**
+ai-kit/.handoff
+ai-kit/.handoff/**
 ai-kit/.orchestration
 ai-kit/.orchestration/**
 ai-kit/.tasks

@@ -17,6 +17,15 @@ import router
 
 BUDGETS = {"AGENTS.md": 2500, "ai-kit/CORE.md": 3000}
 PROVIDER_FRESHNESS_DAYS = 90
+# Always-loaded client instruction files; generated AI-KIT copies are checked by the kit itself.
+INSTRUCTION_FILES = ("AGENTS.md", "AGENTS.override.md", "CLAUDE.md", "CLAUDE.local.md", "GEMINI.md", "KIMI.md",
+                     "MANUS.md", "CONVENTIONS.md", ".cursorrules", ".windsurfrules", ".clinerules", ".roorules",
+                     ".github/copilot-instructions.md")
+INSTRUCTION_DIRECTORIES = (".claude/rules", ".cursor/rules", ".windsurf/rules", ".devin/rules", ".clinerules",
+                           ".roo/rules", ".github/instructions")
+INSTRUCTION_LIMIT = 256 * 1024
+# All-caps absolutes; current models follow them literally and over-apply them.
+EMPHATIC = re.compile(r"(?<![\w-])(NEVER|ALWAYS|MUST(?: NOT)?|DO NOT|IMPORTANT|CRITICAL)(?![\w-])")
 
 
 def examine(target: Path, *, root: Path = install.ROOT) -> dict:
@@ -209,7 +218,54 @@ def examine(target: Path, *, root: Path = install.ROOT) -> dict:
     if project_value is not None:
         freshness_warnings(target, project_value, warnings, info)
     warnings.extend(link_warnings(target))
+    report["instruction_style"] = instruction_style(target)
+    for path, lines in group_lines(report["instruction_style"]).items():
+        info.append(f"Emphatic absolutes in {path} (lines {', '.join(map(str, lines[:5]))}"
+                    f"{', ...' if len(lines) > 5 else ''}): give each rule its reason or the safe alternative "
+                    "(for example 'ask before deleting files'); enforce hard limits with client permissions.")
     return report
+
+
+def instruction_files(target: Path) -> list[Path]:
+    found = [target / name for name in INSTRUCTION_FILES]
+    for directory in INSTRUCTION_DIRECTORIES:
+        folder = target / directory
+        if folder.is_dir() and not install.is_link(folder):
+            found.extend(sorted(p for p in folder.iterdir() if p.suffix in {".md", ".mdc", ""}))
+    return [p for p in found if p.is_file() and not install.is_link(p)]
+
+
+def instruction_style(target: Path) -> list[dict]:
+    """Advisory: all-caps absolutes outside code in always-loaded instruction files."""
+    findings = []
+    for path in instruction_files(target):
+        try:
+            if path.stat().st_size > INSTRUCTION_LIMIT:
+                continue
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        if "RFC 2119" in text or "RFC 8174" in text:
+            continue  # Deliberate requirement keywords, not emphasis.
+        fenced = False
+        for number, line in enumerate(text.splitlines(), 1):
+            if line.lstrip().startswith(("```", "~~~")):
+                fenced = not fenced
+                continue
+            if fenced:
+                continue
+            for word in EMPHATIC.findall(re.sub(r"`[^`]*`", "", line)):
+                findings.append({"path": path.relative_to(target).as_posix(), "line": number, "word": word})
+    return findings
+
+
+def group_lines(findings: list[dict]) -> dict[str, list[int]]:
+    grouped: dict[str, list[int]] = {}
+    for item in findings:
+        lines = grouped.setdefault(item["path"], [])
+        if item["line"] not in lines:
+            lines.append(item["line"])
+    return grouped
 
 
 def project_module_paths(value: dict) -> set[str]:
@@ -288,7 +344,7 @@ def link_warnings(target: Path) -> list[str]:
     excluded = {".git", ".upstream-cache", "node_modules", "vendor", ".venv", "venv", "env", "__pycache__",
                 ".tox", ".nox", "build", "dist", "target", "site-packages", ".mypy_cache", ".pytest_cache"}
     # Private runtime data stays out of reports: its text may quote dialogues or task inputs.
-    private = {".metrics", ".memory", ".design", ".orchestration", ".tasks", ".upstream-cache"}
+    private = {".metrics", ".memory", ".handoff", ".design", ".orchestration", ".tasks", ".upstream-cache"}
     for directory, dirs, files in os.walk(target, followlinks=False):
         dirs[:] = [d for d in dirs if d not in excluded and not install.is_link(Path(directory) / d)]
         if Path(directory) == target / "ai-kit":
