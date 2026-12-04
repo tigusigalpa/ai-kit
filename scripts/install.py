@@ -1123,6 +1123,11 @@ def eol_variant_hashes(data: bytes) -> set[str]:
     return {digest(data), digest(lf), digest(lf.replace(b"\n", b"\r\n"))}
 
 
+def same_text(data: bytes, recorded: object) -> bool:
+    """Whether data is the recorded file, allowing LF/CRLF conversion by Git autocrlf or an editor."""
+    return isinstance(recorded, str) and recorded in eol_variant_hashes(data)
+
+
 def readable_project_file(target: Path, relative: str) -> Path | None:
     """Resolve a project file for reading only; links inside the project are fine, escapes are skipped."""
     parts = relative.replace("\\", "/").split("/")
@@ -1451,7 +1456,7 @@ def build_plan(target: Path, *, root: Path = ROOT, mode: str | None = None,
         elif not previous and as_lf(current) == as_lf(data):
             # An untracked file that differs only in line endings is the same content.
             accepted[relative] = {"installed_hash": digest(current), "source_hash": source_hash}
-        elif not previous.get("local_adaptation") and previous.get("installed_hash") == digest(current):
+        elif not previous.get("local_adaptation") and same_text(current, previous.get("installed_hash")):
             actions[relative] = {"data": data, "old": current}
             accepted[relative] = {"installed_hash": source_hash, "source_hash": source_hash}
         else:

@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # User-facing onboarding/publication copy has no size quota; always-loaded instruction budgets stay separate.
 DOC_BUDGET = 24000
 UNBOUNDED_DOCUMENTS = frozenset(("README.md", "docs/DOCKER_HUB_OVERVIEW.md"))
+# Larger budgets for documents that grow by release; older entries can still move to docs/history.
+DOCUMENT_BUDGETS = {"CHANGELOG.md": 64000}
 LOCAL_MAINTAINER_FILES = frozenset(("AGENTS.md", "PROJECT_CONTEXT.md", "WIKI.md"))
 # Local-only root files: the maintainer files (which have template counterparts) plus a personal Claude entry.
 LOCAL_ONLY_FILES = LOCAL_MAINTAINER_FILES | {"CLAUDE.local.md"}
@@ -338,7 +340,9 @@ def check(root: Path, *, git: str | None = None) -> tuple[list[str], list[str]]:
         if not text.endswith("\n"):
             errors.append("Missing final newline: " + str(p))
         # Immutable upstream references are conditional assets; the entry point retains its budget.
-        if p.relative_to(root).as_posix() not in UNBOUNDED_DOCUMENTS and p not in vendored_files and len(text.encode()) > DOC_BUDGET:
+        name = p.relative_to(root).as_posix()
+        if (name not in UNBOUNDED_DOCUMENTS and p not in vendored_files
+                and len(text.encode()) > DOCUMENT_BUDGETS.get(name, DOC_BUDGET)):
             warnings.append("Large conditional document: " + str(p))
         for target in links(text):
             if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):

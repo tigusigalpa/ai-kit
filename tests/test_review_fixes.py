@@ -13,6 +13,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import adapters
 import aikit_cli
 import check_kit
 import context
@@ -76,6 +77,45 @@ class LineEndingTests(ProjectTestCase):
         plan = self.plan()
         self.assertNotIn("ai-kit/CORE.md", plan["conflicts"])
         self.assertNotIn("ai-kit/CORE.md", plan["actions"])
+
+
+class CheckoutLineEndingTests(ProjectTestCase):
+    """Git autocrlf in a team checkout rewrites LF-installed files to CRLF without a content change."""
+
+    def to_crlf(self, relative: str, extra: bytes = b"") -> Path:
+        path = self.target / relative
+        path.write_bytes(install.as_lf(path.read_bytes() + extra).replace(b"\n", b"\r\n"))
+        return path
+
+    def modified_warnings(self) -> list[str]:
+        report = doctor.examine(self.target, root=self.source)
+        return [w for w in report["warnings"] if w.startswith("Modified after installation")]
+
+    def test_crlf_checkout_is_not_drift_and_upgrade_rewrites_it(self):
+        self.apply(agents=["codex", "claude"])
+        self.to_crlf("ai-kit/CORE.md")
+        self.assertEqual(self.modified_warnings(), [])
+        core = self.source / "template/ai-kit/CORE.md"
+        core.write_bytes(core.read_bytes() + b"Upstream addition.\n")
+        plan = self.plan()
+        self.assertNotIn("ai-kit/CORE.md", plan["conflicts"])
+        self.apply()
+        self.assertEqual((self.target / "ai-kit/CORE.md").read_bytes(), core.read_bytes())
+
+    def test_crlf_checkout_with_a_real_edit_still_conflicts(self):
+        self.apply(agents=["codex", "claude"])
+        self.to_crlf("ai-kit/CORE.md", b"Local note.\n")
+        self.assertEqual(len(self.modified_warnings()), 1)
+        core = self.source / "template/ai-kit/CORE.md"
+        core.write_bytes(core.read_bytes() + b"Upstream addition.\n")
+        self.assertIn("ai-kit/CORE.md", self.plan()["conflicts"])
+
+    def test_crlf_checkout_of_an_unchanged_adapter_can_be_retired(self):
+        self.apply(agents=["codex", "cursor"])
+        self.to_crlf(".cursor/rules/ai-kit.mdc")
+        plan = adapters.retirement_plan(self.target, "cursor", root=self.source)
+        self.assertNotIn(".cursor/rules/ai-kit.mdc", plan["conflicts"])
+        self.assertIn(".cursor/rules/ai-kit.mdc", {item["path"] for item in plan["removals"]})
 
 
 class ProjectFactTests(ProjectTestCase):

@@ -1,5 +1,11 @@
 # AI-KIT changelog
 
+## Unreleased
+
+- Treat managed files that differ from the recorded installation only in line endings as unchanged in upgrades, `doctor` and adapter retirement. Previously Git `core.autocrlf=true` in a team-mode project (pull, branch switch) turned unchanged files into "Modified after installation" warnings and upgrade conflicts. Content edits still conflict; existing state files stay valid. [Install guide](docs/guide/INSTALL.md).
+
+- Raise the root CHANGELOG budget to 64000 bytes; other documents keep 24000.
+
 ## v1.9.0 (2026-11-14)
 
 - Published GitHub, Docker Hub and owner-approved PyPI; CI, public hashes and fresh installation passed. [Receipts](docs/V1_9_0.md).

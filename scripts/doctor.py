@@ -90,7 +90,7 @@ def examine(target: Path, *, root: Path = install.ROOT) -> dict:
             continue
         if not path.is_file():
             errors.append("Missing managed file: " + relative)
-        elif install.digest(path.read_bytes()) != records[relative]["installed_hash"]:
+        elif not install.same_text(path.read_bytes(), records[relative]["installed_hash"]):
             (adapted if records[relative].get("local_adaptation") else modified).append(relative)
     warnings.extend(f"Modified after installation; rerun the installer to review: {r}" for r in modified)
     info.extend(f"Locally adapted (accepted): {r}" for r in adapted)

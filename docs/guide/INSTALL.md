@@ -174,7 +174,7 @@ aikit install /path/to/project --accept-local AGENTS.md --apply
 
 Version direction matters. When the CLI is newer than the project, `aikit doctor` names these upgrade commands. When the project records a newer AI-KIT than the CLI (for example a teammate upgraded first), preview warns and `--apply` refuses, so an older CLI cannot replace newer managed files; upgrade the CLI, or pass `--allow-downgrade` only for a deliberate downgrade.
 
-Kit text files use LF line endings in every distribution (Git, PyPI and Docker). Upgrades treat line-ending-only differences, such as CRLF copies produced by a Windows checkout, as unchanged rather than as local edits.
+Kit text files use LF line endings in every distribution (Git, PyPI and Docker). Upgrades, `aikit doctor` and adapter retirement treat line-ending-only differences as unchanged rather than as local edits. This covers CRLF copies from a Windows checkout of the kit and managed files that Git `core.autocrlf=true` rewrites after installation, for example on pull or branch switch in a team-mode project. Unchanged files are then updated normally; content edits still conflict.
 
 Exit codes: 0 success, 1 refusal, 2 unresolved conflicts. The installer works offline; agents check the configured upstream through [UPSTREAM](../../template/ai-kit/UPSTREAM.md).
 
