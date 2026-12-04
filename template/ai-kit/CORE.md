@@ -18,6 +18,7 @@ Finish as reviewable local changes and preserve existing work. Do not routinely 
 
 Read current PROJECT_CONTEXT before changing files. Check requirements/stack/commands/state against files, tests, configuration, or an accessible system; mark unknowns unknown.
 If context is missing or stale, restore the minimum verified facts before implementation.
+When instructions or context describe code, commands or configuration that the files contradict, work from the verified files, name the discrepancy with paths, and correct the context in the same task. This does not override authorization, security rules or explicit user requests.
 PROJECT_CONTEXT owns current facts; WIKI maps them; the continuity skill owns the maintenance procedure.
 When verified facts, agreements, or procedures change, update context and the continuity skill's scope/procedure/pointers in the same task; refresh WIKI links without duplicating facts.
 Keep task logs out of permanent context. Load relevant paths/ranges, avoid duplicate large outputs, and match checks/review depth to actual risk.

@@ -334,7 +334,7 @@ Implementation, primary-source references and verification are tracked in [the m
 | 🔐 | **Optional security workflows** | Cloudflare's audit method and nine Strix skills, pinned and invoked explicitly in Codex or Claude Code |
 | 🎨 | **Optional Web Design** | Annotated references and a brief become a coherent visual system, stack-aware implementation and recorded UI acceptance; includes a dedicated Blade route |
 | 🔁 | **Engineering loop** | Plan → implement → test → review → document, with honest reporting of what was really checked |
-| ⚡ | **One-command workflows** | `/ai-kit-bootstrap`, `/ai-kit-review`, `/ai-kit-sync-context` |
+| ⚡ | **One-command workflows** | `/ai-kit-bootstrap`, `/ai-kit-review`, `/ai-kit-sync-context`, `/ai-kit-handoff` |
 | 📦 | **Safe installer and upgrades** | Preview first, offline, backups, conflict candidates, explicit unchanged-adapter retirement, your local edits preserved |
 | 🐋 | **Docker CLI image** | Run the bundled installer and helpers without host Python; mount your project, preview changes and apply explicitly |
 | 🗂️ | **Shared dialogue context** | Import two conversations locally, review conflicting claims and export the same reference state for ChatGPT and OpenRouter |
@@ -555,11 +555,12 @@ These guardrails reduce risk through instructions, client ask/deny rules and ign
 
 ### Engineering loop and one-command workflows
 
-Every task follows **plan → implement → test → review → document**, with staged migrations and rollback plans, review by concrete scenario and severity, and a changelog entry for every change. Owner conventions add a Codecov gate of at least 90% of changed lines when Codecov is configured. Three user-invoked skills make the routine instant:
+Every task follows **plan → implement → test → review → document**, with staged migrations and rollback plans, review by concrete scenario and severity, and a changelog entry for every change. Owner conventions add a Codecov gate of at least 90% of changed lines when Codecov is configured. Four user-invoked skills make the routine instant:
 
 - `/ai-kit-bootstrap` confirms installer drafts and fills context from real evidence.
 - `/ai-kit-review` reviews current changes against the engineering and security rules.
 - `/ai-kit-sync-context` updates context, decisions, and the changelog after work.
+- `/ai-kit-handoff` writes a private `ai-kit/.handoff/HANDOFF.md` (goal, state, done, decisions, dead ends, open questions, next steps) so a fresh session in any client resumes without the failed attempts of a long one; it checks the recorded branch and HEAD before continuing.
 
 In Codex, use `$ai-kit-bootstrap` and the other skills the same way.
 

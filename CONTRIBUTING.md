@@ -24,7 +24,7 @@ Update [DOCKER_HUB_OVERVIEW.md](docs/DOCKER_HUB_OVERVIEW.md) for every AI-KIT Do
 
 Before building, synchronize its version/tag, feature summary, release changes, optional modules, CLI examples and runtime/platform contract with VERSION, README, the [user guides](docs/guide/README.md) and actual sources. Record only checks that ran. After an authorized push, read back the remote digest and configuration, then update publication status and the immutable pull example from that evidence. Never invent a digest or claim local preparation is publication. Keep descriptive publication receipts separate from the prepared image snapshot; do not rebuild/replace an image just to include its own digest.
 
-The root README and Docker Hub Overview are user documentation without a size quota. Other documents, including the user guides, have a 24000-byte budget; the always-loaded template AGENTS (2500) and CORE (3000) budgets stay strict. Keep the README a landing page and put reference material into docs/guide. Preparing this file does not itself publish a Docker Hub description, image or Git release; the relevant authorization still applies.
+The root README and Docker Hub Overview are user documentation without a size quota. The root CHANGELOG has a 64000-byte budget. Other documents, including the user guides, have a 24000-byte budget; the always-loaded template AGENTS (2500) and CORE (3000) budgets stay strict. Keep the README a landing page and put reference material into docs/guide. Preparing this file does not itself publish a Docker Hub description, image or Git release; the relevant authorization still applies.
 
 ## Python package releases
 

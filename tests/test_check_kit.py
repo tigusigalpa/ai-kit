@@ -85,6 +85,23 @@ class CheckerTests(unittest.TestCase):
         self.assertTrue(any(warning.endswith(str(guide)) for warning in warnings))
         self.assertTrue(any(warning.endswith(str(scoped_overview)) for warning in warnings))
 
+    def test_root_changelog_has_a_larger_budget_than_ordinary_documents(self):
+        changelog = self.root / "CHANGELOG.md"
+        base = changelog.read_bytes() + b"\n"
+        line = b"- Release entry.\n"
+
+        def warned(size: int) -> bool:
+            changelog.write_bytes(base + line * max(0, (size - len(base)) // len(line)))
+            with patch.object(check_kit, "visibility", return_value=[]):
+                errors, warnings = check_kit.check(self.root, git="not-invoked")
+            self.assertEqual(errors, [])
+            return any(warning.endswith(str(changelog)) for warning in warnings)
+
+        limit = check_kit.DOCUMENT_BUDGETS["CHANGELOG.md"]
+        self.assertGreater(limit, check_kit.DOC_BUDGET)
+        self.assertFalse(warned(check_kit.DOC_BUDGET + 4000))
+        self.assertTrue(warned(limit + 1000))
+
     def test_link_cannot_escape_reference(self):
         with (self.root / "README.md").open("a", encoding="utf-8") as stream:
             stream.write("\n[Escape](../../outside.md)\n")

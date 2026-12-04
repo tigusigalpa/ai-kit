@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # User-facing onboarding/publication copy has no size quota; always-loaded instruction budgets stay separate.
 DOC_BUDGET = 24000
 UNBOUNDED_DOCUMENTS = frozenset(("README.md", "docs/DOCKER_HUB_OVERVIEW.md"))
+# Larger budgets for documents that grow by release; older entries can still move to docs/history.
+DOCUMENT_BUDGETS = {"CHANGELOG.md": 64000}
 LOCAL_MAINTAINER_FILES = frozenset(("AGENTS.md", "PROJECT_CONTEXT.md", "WIKI.md"))
 # Local-only root files: the maintainer files (which have template counterparts) plus a personal Claude entry.
 LOCAL_ONLY_FILES = LOCAL_MAINTAINER_FILES | {"CLAUDE.local.md"}
@@ -34,7 +36,7 @@ def source_files(root: Path):
     for directory, dirs, files in os.walk(root, followlinks=False):
         dirs[:] = [d for d in dirs if d not in excluded]
         if Path(directory) == root / "ai-kit":
-            dirs[:] = [d for d in dirs if d not in {".metrics", ".memory", ".orchestration", ".tasks"}]
+            dirs[:] = [d for d in dirs if d not in {".metrics", ".memory", ".handoff", ".orchestration", ".tasks"}]
         for name in files:
             path = Path(directory) / name
             if path.parent == root and name in LOCAL_ONLY_FILES:
@@ -173,6 +175,7 @@ def visibility(root: Path, git: str) -> list[str]:
             for path in (".env", ".claude/settings.local.json", "ai-kit/.upstream-cache/a",
                          "ai-kit/.tasks/example.json", "ai-kit/.tasks/write.lock",
                          "ai-kit/.metrics/tasks.jsonl", "ai-kit/.metrics/write.lock", "ai-kit/.memory/session/imports/chat.json",
+                         "ai-kit/.handoff/HANDOFF.md",
                          "ai-kit/.design/screenshots/home.png", "ai-kit/.design/extractions/DESIGN.md",
                          "go-cache/a", "test.out", "__pycache__/a.pyc", ".idea/workspace.xml",
                          ".netrc", ".pypirc", ".aider.chat.history.md", ".aider.tags.cache.v4/a",
@@ -338,7 +341,9 @@ def check(root: Path, *, git: str | None = None) -> tuple[list[str], list[str]]:
         if not text.endswith("\n"):
             errors.append("Missing final newline: " + str(p))
         # Immutable upstream references are conditional assets; the entry point retains its budget.
-        if p.relative_to(root).as_posix() not in UNBOUNDED_DOCUMENTS and p not in vendored_files and len(text.encode()) > DOC_BUDGET:
+        name = p.relative_to(root).as_posix()
+        if (name not in UNBOUNDED_DOCUMENTS and p not in vendored_files
+                and len(text.encode()) > DOCUMENT_BUDGETS.get(name, DOC_BUDGET)):
             warnings.append("Large conditional document: " + str(p))
         for target in links(text):
             if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I):

@@ -10,7 +10,7 @@ If upstream is configured, check once per task through [UPSTREAM](ai-kit/UPSTREA
 Follow plan -> implement -> test -> review -> document using [ENGINEERING](ai-kit/ENGINEERING.md).
 For a confirmed stack use the [registry](ai-kit/SKILLS.md); nested instructions and actual supported versions guide the affected paths.
 <!-- full-only -->
-For an explicit bootstrap, review, or context-sync request follow the matching workflow skill in the registry.
+For an explicit bootstrap, review, context-sync, or handoff request follow the matching workflow skill in the registry.
 <!-- /full-only -->
 If this project has Docker images, assess image impact for each task; update build inputs as needed, rebuild and test affected images before completion, following [image freshness](ai-kit/CONTAINERS.md#image-freshness).
 For container-dependent work read [CONTAINERS](ai-kit/CONTAINERS.md); for auth/data/dependency boundaries read [SECURITY](ai-kit/SECURITY.md).

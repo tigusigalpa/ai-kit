@@ -95,7 +95,7 @@ def retirement_plan(project: Path, agent: str, *, root: Path = install.ROOT) -> 
             continue
         data = path.read_bytes()
         record = records[relative]
-        if record.get("local_adaptation") or install.digest(data) != record.get("installed_hash"):
+        if record.get("local_adaptation") or not install.same_text(data, record.get("installed_hash")):
             conflicts.append(relative)
             continue
         removals.append({"path": relative, "old": data,

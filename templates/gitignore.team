@@ -4,6 +4,7 @@
 /ai-kit/.upstream-cache/
 /ai-kit/.metrics/
 /ai-kit/.memory/
+/ai-kit/.handoff/
 /ai-kit/.orchestration/
 /ai-kit/.tasks/
 /ai-kit/.design/
