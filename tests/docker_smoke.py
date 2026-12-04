@@ -170,6 +170,10 @@ def smoke(image: str, *, source: Path | None = None, builder: str | None = None)
         report = json.loads(docker([*runtime_arguments(image, project, readonly=True), "doctor", "/workspace"]))
         if report["errors"]:
             raise RuntimeError("Installed project failed doctor: " + str(report["errors"]))
+        activation = json.loads(docker([*runtime_arguments(image, project, readonly=True), "activation",
+                                        "/workspace", "--json"]))
+        if any(item["canary"] != "ready" for item in activation["clients"]):
+            raise RuntimeError("Installed client entries lack the activation canary")
         selection = json.loads(docker([*runtime_arguments(image, project, readonly=True), "context", "select",
                                        "/workspace", "--workflow", "web-design"]))
         if selection["workflow"] != "web-design":

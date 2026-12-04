@@ -649,7 +649,7 @@ class InstallerTests(unittest.TestCase):
         self.assertNotEqual(old_path, new_path)
         self.assertFalse(self.target.joinpath(new_path).exists())
         install.apply_plan(next_plan)
-        self.assertEqual(self.target.joinpath(new_path).read_bytes(), source.read_bytes())
+        self.assertEqual(self.target.joinpath(new_path).read_bytes(), install.render_entry(source.read_bytes(), "full"))
         self.assertEqual(self.target.joinpath(old_path).read_bytes(), b"Current review draft\n")
         self.assertEqual(self.target.joinpath(legacy).read_bytes(), b"Legacy review draft\n")
 

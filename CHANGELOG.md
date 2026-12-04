@@ -1,6 +1,10 @@
 # AI-KIT changelog
 
-## Unreleased
+## v1.10.0 (2026-12-04)
+
+- Release preparation: GitHub, Docker Hub and owner-approved PyPI status is tracked in [v1.10.0](docs/V1_10_0.md).
+
+- Add an activation canary to every client entry and `aikit activation`: asked exactly `ai-kit status`, a client that loaded AI-KIT replies `AI-KIT active 8d0b44`. Without `--run` the command reads files only; `--run` starts the documented headless commands (Claude Code with tools disabled, Codex, Gemini CLI, Kimi) with the user's accounts and judges only the reply. The client registry gains validated `headless` entries; `check_kit` requires the canary in every entry source. Installed AGENTS.md no longer keeps the `full-only` rendering markers, which keeps the always-loaded entry within its budget with all extras. [ADR 0021](docs/adr/0021-activation-canary.md).
 
 - Core: when instructions or context contradict verified files, agents work from the files, name the discrepancy with paths and correct the context in the same task; authorization, security rules and explicit user requests are not overridden.
 

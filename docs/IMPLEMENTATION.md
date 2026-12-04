@@ -53,6 +53,7 @@ Defaults: English files and chat, owner Laravel conventions, explicit commits/pu
 | Installation/upstream reconciliation | [Bootstrap](../template/ai-kit/BOOTSTRAP.md), [upstream](../template/ai-kit/UPSTREAM.md), installer state |
 | Current project facts and navigation | Installed PROJECT_CONTEXT, WIKI, and ai-kit/project.json |
 | Private session handoff and resume | [Handoff skill](../template/.agents/skills/ai-kit-handoff/SKILL.md); Core keeps facts and authorization |
+| Client activation canary and headless check | Canary line in every client entry; [activation script](../scripts/activation.py) and `headless` entries in [agents.json](../integrations/agents.json) |
 | Context maintenance procedure | [Continuity skill](../template/.agents/skills/project-continuity/SKILL.md) |
 
 Entry points link to policy owners; historical ADRs do not activate superseded rules.

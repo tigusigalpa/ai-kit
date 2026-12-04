@@ -76,6 +76,7 @@ def main(argv: list[str] | None = None) -> int:
         project = root / "project"
         run([aikit, "install", project, "--preset", "minimal", "--agent", "codex", "--apply", "--check"])
         run([aikit, "adapters", "report", "--project", project])
+        run([aikit, "activation", project])
         run([aikit, "context", "select", project])
         audit_project = root / "audit project"
         run([aikit, "install", audit_project, "--with-security-audit", "--with-strix", "--with-context7", "--with-web-design", "--with-orchestration", "--with-task-workflow", "--agent", "codex",

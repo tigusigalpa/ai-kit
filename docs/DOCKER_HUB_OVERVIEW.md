@@ -6,28 +6,29 @@ AI-KIT installs portable project instructions, stack profiles, client configurat
 
 The Docker image packages the installer and CLI helpers with Python, Git, templates and integration resources. You can use AI-KIT without installing Python on your host.
 
-**Release image:** `tigusigalpa/ai-kit:1.9.0` (published and verified).
+**Release image:** `tigusigalpa/ai-kit:1.10.0` (publication in progress; see the release record).
 
-**New in v1.9.0:** model-family/exact-ID exceptions, quick persistent preservation and invocation-only routing guards. Keep the chosen model and reasoning effort, including helper inheritance, without globally disabling all recommendations. [Release and publication status](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_9_0.md).
+**New in v1.10.0:** an activation canary in every client entry and `aikit activation` to check that a client really loads AI-KIT, the `ai-kit-handoff` session handoff skill, doctor advice on all-caps instruction absolutes, and line-ending-tolerant upgrades. [Release and publication status](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md).
 
 **Published platform:** `linux/amd64`
 
 **Source:** [github.com/tigusigalpa/ai-kit](https://github.com/tigusigalpa/ai-kit)
 
-**Python package:** [ai-kit-python 1.9.0](https://pypi.org/project/ai-kit-python/1.9.0/) is published after owner approval; public hashes and a fresh installation passed. [Package verification](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_9_0.md#pypi-publication-status).
+**Python package:** `ai-kit-python 1.10.0` is prepared through GitHub Release checks and owner approval. Confirm availability in the [package publication record](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md#pypi-publication-status).
 
 ## What AI-KIT provides
 
 | Capability | Description |
 | --- | --- |
 | **Persistent project context** | Project facts, module maps, commands, decisions and continuity instructions that agents can reuse across chats. |
-| **Configuration for 11 AI clients** | Native entry files and configuration for Codex, Claude Code, Cursor, GitHub Copilot, Gemini CLI, Devin (Windsurf), Cline, Roo, Aider, Kimi and Manus. Documentation for Kimi and Manus is unverified, and activation in actual clients is unverified. |
+| **Configuration for 11 AI clients** | Native entry files and configuration for Codex, Claude Code, Cursor, GitHub Copilot, Gemini CLI, Devin (Windsurf), Cline, Roo, Aider, Kimi and Manus. Documentation for Kimi and Manus is unverified; check activation in your clients with the `ai-kit status` canary. |
 | **Stack-specific guidance** | Profiles for Go, PHP, Laravel, Filament, Moodle, Python, JavaScript/TypeScript/Node.js, frontend, libraries, Rust, .NET, Java and Terraform/Helm. |
 | **Preview-first installation** | Review proposed changes before writing. Existing project documents and local modifications follow preservation and conflict rules; an older CLI refuses to downgrade a newer installation unless explicitly allowed. |
 | **Selected model and effort** | `--model-switching-enabled false` disables AI-KIT model/effort recommendations and helper overrides. It does not enforce a platform lock or change the parent chat. |
 | **Instruction profiles** | `--instruction-profile minimal` skips unsolicited workflows, roles and economic optimization; required project/security/architecture/quality rules remain. Missing settings retain true/full. |
 | **Optional task workflow** | `--with-task-workflow` adds explicit task definitions, durable states, code-bound check receipts and criterion acceptance. Changed source invalidates prior evidence; private history survives upgrades. |
-| **Engineering workflows** | Plan, implement, test, review and document, supported by bootstrap, review and context synchronization skills. |
+| **Engineering workflows** | Plan, implement, test, review and document, supported by bootstrap, review, context synchronization and session handoff skills. |
+| **Activation check** | Every client entry carries a canary: a client asked exactly `ai-kit status` replies `AI-KIT active 8d0b44` when it loaded AI-KIT. `aikit activation` reads files only; `--run` asks Claude Code, Codex, Gemini CLI or Kimi through their headless commands with your accounts. The command needs those clients, so run it from a host installation rather than this image. |
 | **Optional Web Design** | Reference analysis, project briefs, visual systems, stack-aware implementation guidance and UI acceptance criteria, including a Laravel Blade route. |
 | **Optional security workflows** | Pinned Cloudflare security-audit references and Strix workflow skills, installed explicitly and invoked on request. |
 | **Optional Context7 guidance** | Version-aware documentation lookup workflows, with client connection setup handled separately. |
@@ -39,32 +40,32 @@ The Docker image packages the installer and CLI helpers with Python, Git, templa
 
 AI-KIT installs instructions and supporting tools. Your coding client performs the development work.
 
-## What changed in v1.9.0
+## What changed in v1.10.0
 
-- Opt-in `model_switching_exceptions`: protect astra, fable, k3.1 families or exact model IDs with general recommendations still enabled. Missing/empty retains previous behavior; global switching off takes precedence.
-- `install --protect-model MODEL` appends a persistent exception without replacing saved entries. `route --preserve-model MODEL` suppresses advice for one call and writes nothing.
-- `route --current-model MODEL` supplies declared intent, not execution telemetry. Protected or unknown current models suppress advice, effort candidates, adaptive model selection and routing proposals. Independent full/minimal profiles retain mandatory safety and quality rules.
-- Managed Codex helpers omit static model/effort assignments while exceptions are enabled; customized helper/native configuration retains conflict/review protection. Static Aider mappings are not generated in this mode.
-- Explicit external execution remains separate and budgeted. Benchmark fixed model/effort remain intact for protected choices, and changed exceptions cannot resume an incomparable run.
+- Activation canary in every client entry (AGENTS.md, GEMINI.md, KIMI.md, MANUS.md and the Cursor, Copilot, Aider, Devin, Windsurf, Cline and Roo rules; CLAUDE.md imports AGENTS.md). Asked exactly `ai-kit status`, a client that loaded AI-KIT replies `AI-KIT active 8d0b44`.
+- `aikit activation TARGET` reports which entries carry the canary and each client's documented headless command, without contacting any client. `--run` starts Claude Code (built-in and MCP tools disabled), Codex, Gemini CLI or Kimi in the project with your accounts and judges only the reply.
+- `ai-kit-handoff` workflow skill: a private `ai-kit/.handoff/HANDOFF.md` with goal, Git state, verified work, decisions, dead ends and next steps, resumed in any client after a branch/HEAD check. Ignored in both sharing modes and excluded from packages and this image.
+- Core: when instructions contradict verified files, agents work from the files, name the discrepancy and correct the context; authorization and security rules keep precedence.
+- `aikit doctor` reports all-caps absolutes outside code in always-loaded instruction files as advisory info. Upgrades, doctor and adapter retirement treat files that differ only in line endings as unchanged.
 
 ## Image verification
 
-Verified on 2026-11-14: 514 packaged Linux tests (three platform/distribution skips), offline/read-only CLI smoke with a Windows project mount, all modules/new exception commands, preservation/reruns, build-context privacy and SIGTERM with/without init. All 336 packaged files match the tagged LF source and validated hosted wheel. Anonymous registry configuration/layers and immutable-pull checks passed; earlier tags remain unchanged and no latest tag is assigned. [Release verification](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_9_0.md#docker-hub-publication).
+Release verification for 1.10.0 is in progress; see the [release record](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md#docker-hub-publication). Earlier tags remain unchanged and no latest tag is assigned.
 
-Immutable pull:
+Immutable pull of the verified 1.9.0 image (replaced by the 1.10.0 digest after registry read-back):
 
 ```sh
 docker pull tigusigalpa/ai-kit@sha256:1fac612c046d3b1e7bbb4134263ac7257639fc847aecc2517275a5c8c6d08269
 ```
 
-These are instruction/configuration controls, not a platform model lock. Native/global defaults, already loaded sessions and actual model availability remain the host's responsibility. Live client/model/scanner execution and performance trials are separate.
+Model controls are instruction/configuration controls, not a platform model lock. Live client activation runs, model/scanner execution and performance trials are separate from image checks.
 
 ## Quick persistent exception
 
 From an application folder in PowerShell, preview adding a specific model while preserving existing exceptions and clients:
 
 ```powershell
-docker run --rm --init --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m --mount "type=bind,source=$($PWD.Path),target=/workspace" tigusigalpa/ai-kit:1.9.0 install /workspace --protect-model "provider/custom-model-v1"
+docker run --rm --init --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m --mount "type=bind,source=$($PWD.Path),target=/workspace" tigusigalpa/ai-kit:1.10.0 install /workspace --protect-model "provider/custom-model-v1"
 ```
 
 Replace the example with your model name/ID; repeat with `--apply --check` to save and update managed helpers. Reload the client. To enable the three built-in families, use `--model-switching-enabled true --model-switching-exceptions astra fable k3.1`. `--model-switching-exceptions none` clears the list deliberately.
@@ -76,19 +77,19 @@ For a read-only one-call advice guard, use `route "Investigate the regression" -
 Docker must be running with Linux-container support.
 
 ```sh
-docker pull tigusigalpa/ai-kit:1.9.0
+docker pull tigusigalpa/ai-kit:1.10.0
 ```
 
 Check the CLI version and help:
 
 ```sh
-docker run --rm --init --network none --read-only tigusigalpa/ai-kit:1.9.0 --version
+docker run --rm --init --network none --read-only tigusigalpa/ai-kit:1.10.0 --version
 
 docker run --rm --init --network none --read-only \
   --cap-drop ALL \
   --security-opt no-new-privileges \
   --tmpfs /tmp:rw,nosuid,nodev,size=256m \
-  tigusigalpa/ai-kit:1.9.0 --help
+  tigusigalpa/ai-kit:1.10.0 --help
 ```
 
 Arguments after the image name go directly to `aikit`. Running the image without arguments displays CLI help.
@@ -101,7 +102,7 @@ Choose an existing application directory. Run as an ordinary host user so the fo
 
 ```bash
 app_path="$(cd /absolute/path/to/my-app && pwd)"
-image="tigusigalpa/ai-kit:1.9.0"
+image="tigusigalpa/ai-kit:1.10.0"
 
 runtime=(
   --rm --init
@@ -158,7 +159,7 @@ Use an existing application folder accessible to Docker Desktop.
 
 ```powershell
 $appPath = (Resolve-Path -LiteralPath 'C:\Projects\my-app').Path
-$image = 'tigusigalpa/ai-kit:1.9.0'
+$image = 'tigusigalpa/ai-kit:1.10.0'
 
 $runtime = @(
     '--rm', '--init',

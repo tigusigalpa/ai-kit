@@ -16,6 +16,12 @@ With general recommendations enabled, `--model-switching-exceptions astra fable 
 
 For one routing call without writes, use `aikit route "Investigate the regression" --project . --preserve-model "provider/custom-model-v1"`. `--current-model` is declared intent, not telemetry. Empty defaults retain compatibility; unknown current models suppress advice when exceptions are configured. User/native configuration and loaded sessions remain subject to host limitations and conflict/reload review.
 
+## Check client activation and hand off sessions (v1.10.0)
+
+Every client entry carries an activation canary: ask your client exactly `ai-kit status`, and it replies `AI-KIT active 8d0b44` when it loaded AI-KIT. `aikit activation .` shows which entries carry the canary without contacting any client; `aikit activation . --run` asks Claude Code (tools disabled), Codex, Gemini CLI or Kimi through their documented headless commands with your own accounts and checks only the reply.
+
+The user-invoked `ai-kit-handoff` skill writes a private `ai-kit/.handoff/HANDOFF.md` (goal, Git state, verified work, decisions, dead ends, next steps) and resumes from it in any client. `aikit doctor .` adds advisory notes on all-caps absolutes in always-loaded instruction files, and upgrades treat files that differ only in line endings as unchanged.
+
 ## Install the CLI
 
 For an isolated command-line installation with pipx:

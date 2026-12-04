@@ -21,6 +21,7 @@ _COMMANDS = {
     "orchestrate": ("orchestrate", None),
     "task": ("task_workflow", None),
     "adapters": ("adapters", None),
+    "activation": ("activation", None),
     "mcp": ("mcp_report", None),
     "route": ("router", "route"),
     "configure": ("router", "configure"),
