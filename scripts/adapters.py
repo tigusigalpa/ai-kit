@@ -63,6 +63,7 @@ def report(*, root: Path = install.ROOT, project: Path | None = None) -> dict:
         clients.append({"client": name, "documentation_status": metadata["status"],
                         "verified_documentation_date": metadata["verified_documentation_date"],
                         "sources": metadata["sources"], "activation": metadata["activation"],
+                        "activation_evidence": registry["activation_evidence"].get(name),
                         "selected": selected, "detected": detected.get(name, []), "managed_paths": managed,
                         "blocked_paths": blocked})
     return {"project": str(target) if target is not None else None, "clients": clients,

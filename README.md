@@ -16,9 +16,11 @@ AI-KIT gives your coding agents persistent project memory, expert stack rules, *
 
 What changed in each release: [CHANGELOG](CHANGELOG.md).
 
+**v1.10.1:** a live check confirmed that Kimi loads AI-KIT from AGENTS.md, so `aikit activation` now checks the file each client was seen to load; a client that crashes (for example after an expired login) is reported as `failed` with its error instead of `not-confirmed`. [Release status](docs/V1_10_1.md).
+
 **v1.10.0:** check that a client really loads AI-KIT (`ai-kit status` canary and `aikit activation`), hand a session off between clients with the `ai-kit-handoff` skill, get doctor advice on all-caps instruction absolutes, and keep upgrades clean when Git converts line endings. [Release verification and publication status](docs/V1_10_0.md).
 
-**Published and verified:** [GitHub Release v1.10.0](https://github.com/tigusigalpa/ai-kit/releases/tag/v1.10.0), [Docker Hub `tigusigalpa/ai-kit:1.10.0`](https://hub.docker.com/r/tigusigalpa/ai-kit/tags?name=1.10.0) and owner-approved [PyPI `ai-kit-python 1.10.0`](https://pypi.org/project/ai-kit-python/1.10.0/). Public hashes, immutable image pull and fresh Python installation passed. [Verification receipts](docs/V1_10_0.md). Earlier artifacts remain intact.
+**Release in progress:** GitHub Release, Docker Hub `tigusigalpa/ai-kit:1.10.1` and owner-approved PyPI `ai-kit-python 1.10.1` are being prepared and verified. [Current status](docs/V1_10_1.md). Previously verified [v1.10.0 artifacts](docs/V1_10_0.md) remain available.
 
 [Get AI-KIT](#get-ai-kit) · [Update AI-KIT](#update-ai-kit) · [Defaults](#defaults-you-should-know) · [Features](#features-at-a-glance) · [Honest boundaries](#honest-boundaries) · [Quick start](#install) · [Docs site](https://tigusigalpa.github.io/ai-kit-docs/) · [Guides](docs/guide/README.md) · [Install guide](docs/guide/INSTALL.md) · [CLI flags](docs/guide/INSTALLER_FLAGS.md) · [Windows](docs/guide/WINDOWS.md) · [Docker](docs/guide/DOCKER.md)
 
@@ -58,8 +60,8 @@ The PyPI package is **`ai-kit-python`**; the command it installs is **`aikit`**.
 **Docker image.** [`tigusigalpa/ai-kit`](https://hub.docker.com/r/tigusigalpa/ai-kit) runs the same CLI without host Python (`linux/amd64`). Image tags follow the repository [VERSION](VERSION) of each release and there is no `latest` tag, so pick a version from the [tags page](https://hub.docker.com/r/tigusigalpa/ai-kit/tags), the verified version below is `1.10.0`:
 
 ~~~sh
-docker pull tigusigalpa/ai-kit:1.10.0
-docker run --rm tigusigalpa/ai-kit:1.10.0 --version
+docker pull tigusigalpa/ai-kit:1.10.1
+docker run --rm tigusigalpa/ai-kit:1.10.1 --version
 ~~~
 
 Project mounts, preview/apply examples and the runtime contract are in [Run AI-KIT with Docker](docs/guide/DOCKER.md).
@@ -98,7 +100,7 @@ The JSON report includes these fields (example excerpt):
 ~~~json
 {
   "installed_version": "1.5.0",
-  "bundle_version": "1.10.0"
+  "bundle_version": "1.10.1"
 }
 ~~~
 
@@ -109,7 +111,7 @@ The JSON report includes these fields (example excerpt):
 | `errors` | Installation problems, such as missing/invalid installer state, invalid settings or missing managed files. Read these before treating the installation as healthy. |
 | `warnings` / `info` | Warnings and additional findings, including local changes and version comparisons. |
 
-In the example, the project records **1.5.0** while the CLI carries **1.10.0**: preview and apply a project update using step 2 below. If the project version is newer than the CLI, update the Python package first (step 1). Matching versions still require reviewing `errors` and `warnings` for installation health. To show only the CLI version, run `python -m aikit.aikit_cli --version`.
+In the example, the project records **1.5.0** while the CLI carries **1.10.1**: preview and apply a project update using step 2 below. If the project version is newer than the CLI, update the Python package first (step 1). Matching versions still require reviewing `errors` and `warnings` for installation health. To show only the CLI version, run `python -m aikit.aikit_cli --version`.
 
 **If installation cannot be confirmed:** `installed_version` stays `null` when the project version cannot be determined. Missing state produces `No installer state found; is AI-KIT installed in this project?`; invalid state produces an `Invalid installer state` error. This can mean AI-KIT was never initialized with the installer, was copied manually, or its state was lost or damaged. Review `errors` and the existing files before initializing or updating. Running `doctor .` without repair flags changes no project files.
 
@@ -328,7 +330,7 @@ Implementation, primary-source references and verification are tracked in [the m
 | 🧩 | **Stack profiles** | Expert rules for Go, PHP, Laravel, Filament 5, Moodle, Python, Rust, .NET, Java, Terraform/Helm, frontend, and libraries, auto-detected per module |
 | 🐳 | **Kubernetes-ready container guidance** | The kit instructs agents to make new Dockerfiles and services Kubernetes-ready: probes, graceful shutdown, non-root execution and manifests |
 | 🧭 | **Adaptive model routing** | A 0-6 capability ladder; the routing policy recommends a model role and reasoning effort per task. No savings are claimed |
-| 🤖 | **11 AI clients** | Native entry files and configuration for Codex, Claude Code, Cursor, Copilot, Gemini CLI, Devin (Windsurf), Cline, Roo, Aider, Kimi and Manus. The legacy `windsurf` adapter remains compatible. Documentation for Kimi and Manus is unverified, and activation in actual clients is unverified |
+| 🤖 | **11 AI clients** | Native entry files and configuration for Codex, Claude Code, Cursor, Copilot, Gemini CLI, Devin (Windsurf), Cline, Roo, Aider, Kimi and Manus. The legacy `windsurf` adapter remains compatible. Documentation for Kimi and Manus is unverified; a live check confirmed that Kimi loads AGENTS.md, and activation in the other clients is unverified |
 | 🎯 | **Native client configuration** | Claude Code allow rules for the recorded test/lint/build commands (with `--with-native-settings`); module rules scoped to the paths where they apply (with `--with-scoped-rules`) |
 | 🛡️ | **Guardrails that reduce risk** | No commits without your request, optional ask rules before destructive commands, deny rules and ignore files for secret files. Not a security boundary |
 | 🔐 | **Optional security workflows** | Cloudflare's audit method and nine Strix skills, pinned and invoked explicitly in Codex or Claude Code |
@@ -721,7 +723,7 @@ The `tigusigalpa/ai-kit` image runs the installer and helpers with a read-only r
 ![Honest boundaries](https://i.postimg.cc/kgHZybJq/09-honest-boundaries.jpg)
 
 - **Installation copies files.** It runs no audit, scan, model call, cleanup or external tool setup; optional modules need their own tools, credentials and authorization.
-- **Client activation is unverified.** AI-KIT writes native entry files and configuration; whether a client discovers and applies them must be checked in that client. Documentation for Kimi and Manus is unverified.
+- **Client activation is mostly unverified.** AI-KIT writes native entry files and configuration; whether a client discovers and applies them must be checked in that client (`ai-kit status`). Only Kimi has a recorded live check (it loads AGENTS.md). Documentation for Kimi and Manus is unverified.
 - **Routing recommends.** Confirm actual client controls; no cost savings are claimed.
 - **Guardrails reduce risk.** Permission rules and ignores are not a security boundary.
 - **Measurement needs evidence.** The benchmark requires its own reviewed protocol worker. Optional OpenRouter text execution is separately enabled and explicitly applied; native client activation and end-to-end savings require independent verification.

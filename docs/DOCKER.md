@@ -60,7 +60,7 @@ The supplied batch/v1 Job is a read-only preview, not an apply operation: `insta
 
 ## Verification results
 
-Current release verification/publication: [v1.10.0](V1_10_0.md#docker-hub-publication); previous: [v1.9.0](V1_9_0.md#docker-hub-publication). Earlier results retain their dates/versions.
+Current release verification/publication: [v1.10.1](V1_10_1.md#docker-hub-publication); previous: [v1.10.0](V1_10_0.md#docker-hub-publication). Earlier results retain their dates/versions.
 
 Verified locally on 2026-10-14:
 

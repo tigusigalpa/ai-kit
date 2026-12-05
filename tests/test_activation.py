@@ -57,6 +57,21 @@ class ActivationTests(unittest.TestCase):
         self.assertEqual(codex["headless"]["tools"], "available")
         self.assertEqual(claude["headless"]["tools"], "disabled")
 
+    def test_live_evidence_decides_which_files_kimi_needs(self):
+        # Kimi 0.31.1 was seen loading AGENTS.md at startup, not KIMI.md.
+        self.apply(agents=["kimi"])
+        kimi = activation.report(self.target)["clients"][0]
+        self.assertEqual(kimi["files"], {"AGENTS.md": "present"})
+        self.assertEqual(kimi["live_check"]["loads"], ["AGENTS.md"])
+        kimi_entry = self.target / "KIMI.md"
+        kimi_entry.write_text(kimi_entry.read_text(encoding="utf-8").replace(activation.CANARY_LINE, ""),
+                              encoding="utf-8")
+        self.assertEqual(activation.report(self.target)["clients"][0]["canary"], "ready")
+        agents = self.target / "AGENTS.md"
+        agents.write_text(agents.read_text(encoding="utf-8").replace(activation.CANARY_LINE, ""), encoding="utf-8")
+        self.assertEqual(activation.report(self.target)["clients"][0]["canary"], "missing")
+        self.assertIn("live check: kimi 0.31.1 loaded AGENTS.md", activation.render(activation.report(self.target)))
+
     def test_minimal_profile_keeps_the_canary(self):
         self.apply(agents=["codex"], instruction_profile="minimal")
         self.assertIn(activation.CANARY_LINE, (self.target / "AGENTS.md").read_text(encoding="utf-8"))
@@ -91,10 +106,23 @@ class ActivationTests(unittest.TestCase):
             (fake_client("import sys; print('Status of', sys.argv[1])"), "not-confirmed"),
             # Tool output on stderr may quote AGENTS.md; only the reply counts.
             (fake_client("import sys; sys.stderr.write('AI-KIT active 8d0b44')"), "not-confirmed"),
+            # A crashed client (for example an expired login) is a failure, not a missing canary,
+            # and a canary quoted on its stderr still does not count.
+            (fake_client("import sys; sys.stderr.write('AI-KIT active 8d0b44\\nlogin expired\\n'); sys.exit(1)"),
+             "failed"),
         ]
         for item, verdict in cases:
             with self.subTest(verdict=verdict):
                 self.assertEqual(activation.run_client(self.target, item, timeout=60)["verdict"], verdict)
+
+    def test_failed_client_shows_its_last_error_line(self):
+        item = fake_client("import sys; sys.stderr.write('retrying\\nPlease sign in again.\\n'); sys.exit(3)")
+        result = activation.run_client(self.target, item, timeout=60)
+        self.assertEqual((result["verdict"], result["exit_code"]), ("failed", 3))
+        self.assertEqual(result["detail"], "The client exited with code 3: Please sign in again.")
+        # A reply with the canary counts even when the client exits nonzero afterwards.
+        item = fake_client("print('AI-KIT active 8d0b44'); raise SystemExit(1)")
+        self.assertEqual(activation.run_client(self.target, item, timeout=60)["verdict"], "confirmed")
 
     def test_prompt_is_passed_as_one_argument_in_the_project(self):
         item = fake_client("import os, sys; print(repr(sys.argv[1:]), os.path.basename(os.getcwd()))")

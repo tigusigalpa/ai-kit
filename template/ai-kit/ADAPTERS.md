@@ -4,7 +4,7 @@
 | --- | --- |
 | Codex | Root AGENTS and source skills in .agents/skills |
 | Claude Code | CLAUDE imports @AGENTS; --agent claude copies selected skills into .claude/skills |
-| Kimi / Manus | Optional short entry; supply explicitly when automatic discovery is unavailable |
+| Kimi / Manus | Kimi loads root AGENTS.md (recorded live check); KIMI.md and MANUS.md are short entries to supply explicitly when automatic discovery is unavailable |
 | Copilot | Optional .github/copilot-instructions.md pointing to Core/current context |
 | Cursor | Optional .cursor/rules/ai-kit.mdc; verify native activation in the installed client |
 | Aider | Optional CONVENTIONS.md; load with --read CONVENTIONS.md rather than assuming discovery |
@@ -30,9 +30,9 @@ Client activation and unloading still require checks in the actual client.
 
 ### Client evidence and safe retirement
 
-`python scripts/adapters.py report --project TARGET` (or `aikit adapters report --project TARGET`) lists each client's documentation status/date/sources, selected/detected evidence, and tracked adapter paths. Documentation verification is not a native activation result; Kimi and Manus remain explicitly unverified until primary references are recorded.
+`python scripts/adapters.py report --project TARGET` (or `aikit adapters report --project TARGET`) lists each client's documentation status/date/sources, selected/detected evidence, and tracked adapter paths. Documentation verification is not a native activation result; Kimi and Manus documentation remains unverified until primary references are recorded. A recorded live check (client version, date and the files it was seen to load) is activation evidence, not documentation.
 
-Every client entry carries an activation canary: asked exactly `ai-kit status`, a client that loaded the entry replies `AI-KIT active 8d0b44`. `aikit activation TARGET` reads files only: it shows which entries carry the canary and each client's documented headless command. `--run` starts those commands in the project with your client accounts, so the provider receives the loaded instructions; it reports `confirmed` when tools were disabled, `confirmed-with-tools` when the model could have read the file instead, and `not-confirmed` when the reply lacks the canary. Clients without a headless command are checked by asking in the client.
+Every client entry carries an activation canary: asked exactly `ai-kit status`, a client that loaded the entry replies `AI-KIT active 8d0b44`. `aikit activation TARGET` reads files only: it shows which entries carry the canary and each client's documented headless command. `--run` starts those commands in the project with your client accounts, so the provider receives the loaded instructions; it reports `confirmed` when tools were disabled, `confirmed-with-tools` when the model could have read the file instead, `not-confirmed` when the reply lacks the canary, and `failed` with the client's last error line when it exits with an error (for example an expired login) before replying. For a client with a recorded live check it inspects the files that client was seen to load. Clients without a headless command are checked by asking in the client.
 
 To retire one client, first preview `aikit adapters retire TARGET --agent claude`, then repeat with `--apply`. The explicit command deselects that client only after it has removed its unchanged tracked adapter files. Every removed file is copied to `ai-kit/.upstream-cache/retirements/`; modified, locally accepted, or non-file paths remain conflicts and are never removed. Missing tracked paths are cleared from installer state without deleting anything. The last selected client cannot be retired, and the command does not delete untracked files, whole native directories, settings fragments, or secret-ignore blocks.
 

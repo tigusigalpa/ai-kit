@@ -30,9 +30,10 @@
         "status": "unverified",
         "verified_documentation_date": null,
         "sources": [],
-        "activation": "unverified"
+        "activation": "verified"
       },
       "headless": {"command": ["kimi", "-p", "{prompt}"], "tools": "available", "evidence": "kimi 0.31.1 --help", "date": "2026-12-04"},
+      "activation_evidence": {"client": "kimi 0.31.1", "date": "2026-12-05", "loads": ["AGENTS.md"], "method": "kimi -p \"ai-kit status\" --output-format stream-json replied with the canary and no tool calls; with the canary only in KIMI.md it did not reply with it"},
       "entries": ["KIMI.md"],
       "detect": ["KIMI.md"]
     },

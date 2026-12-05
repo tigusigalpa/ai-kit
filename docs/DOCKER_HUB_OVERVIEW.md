@@ -6,7 +6,9 @@ AI-KIT installs portable project instructions, stack profiles, client configurat
 
 The Docker image packages the installer and CLI helpers with Python, Git, templates and integration resources. You can use AI-KIT without installing Python on your host.
 
-**Release image:** `tigusigalpa/ai-kit:1.10.0` (published and verified).
+**Release image:** `tigusigalpa/ai-kit:1.10.1` (publication in progress; see the release record).
+
+**New in v1.10.1:** `aikit activation` checks the file each client was seen to load in a live check (Kimi loads AGENTS.md) and reports a client that exits with an error as `failed`. [Release and publication status](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_1.md).
 
 **New in v1.10.0:** an activation canary in every client entry and `aikit activation` to check that a client really loads AI-KIT, the `ai-kit-handoff` session handoff skill, doctor advice on all-caps instruction absolutes, and line-ending-tolerant upgrades. [Release and publication status](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md).
 
@@ -14,7 +16,7 @@ The Docker image packages the installer and CLI helpers with Python, Git, templa
 
 **Source:** [github.com/tigusigalpa/ai-kit](https://github.com/tigusigalpa/ai-kit)
 
-**Python package:** [ai-kit-python 1.10.0](https://pypi.org/project/ai-kit-python/1.10.0/) is published after owner approval; public file hashes match the validated hosted build. [Package verification](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md#pypi-publication-status).
+**Python package:** `ai-kit-python 1.10.1` is prepared through GitHub Release checks and owner approval. Confirm availability in the [package publication record](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_1.md#pypi-publication-status).
 
 ## What AI-KIT provides
 
@@ -40,6 +42,12 @@ The Docker image packages the installer and CLI helpers with Python, Git, templa
 
 AI-KIT installs instructions and supporting tools. Your coding client performs the development work.
 
+## What changed in v1.10.1
+
+- A live `ai-kit status` check with Kimi 0.31.1 confirmed that it loads AI-KIT at startup from root AGENTS.md, not KIMI.md. The client registry records such checks as `activation_evidence` (client version, date, loaded files, method), and `aikit activation` inspects those files.
+- `aikit activation --run` reports a client that exits with an error before replying (for example an expired login) as `failed` with its last error line, instead of `not-confirmed`.
+- Running `python aikit_cli.py` from a source checkout uses that checkout's scripts even when another version of the package is installed. The installed `aikit` command and this image are unaffected.
+
 ## What changed in v1.10.0
 
 - Activation canary in every client entry (AGENTS.md, GEMINI.md, KIMI.md, MANUS.md and the Cursor, Copilot, Aider, Devin, Windsurf, Cline and Roo rules; CLAUDE.md imports AGENTS.md). Asked exactly `ai-kit status`, a client that loaded AI-KIT replies `AI-KIT active 8d0b44`.
@@ -50,9 +58,9 @@ AI-KIT installs instructions and supporting tools. Your coding client performs t
 
 ## Image verification
 
-Verified on 2026-12-04: built from the clean v1.10.0 tag export and passed the offline/read-only CLI smoke with a Windows project mount, all modules, the activation canary, preservation/reruns, build-context privacy and SIGTERM with/without init. All 343 packaged files match the tagged LF source. Anonymous registry manifest/configuration and an immutable offline pull passed; earlier tags remain unchanged and no latest tag is assigned. [Release verification](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md#docker-hub-publication).
+Release verification for 1.10.1 is in progress; see the [release record](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_1.md#docker-hub-publication). Earlier tags remain unchanged and no latest tag is assigned.
 
-Immutable pull:
+Immutable pull of the verified 1.10.0 image (replaced by the 1.10.1 digest after registry read-back):
 
 ```sh
 docker pull tigusigalpa/ai-kit@sha256:86b204a535c07c04f4ccfc982c5ae1e02d67b55c346fe4406506f8695b2450ae
@@ -65,7 +73,7 @@ Model controls are instruction/configuration controls, not a platform model lock
 From an application folder in PowerShell, preview adding a specific model while preserving existing exceptions and clients:
 
 ```powershell
-docker run --rm --init --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m --mount "type=bind,source=$($PWD.Path),target=/workspace" tigusigalpa/ai-kit:1.10.0 install /workspace --protect-model "provider/custom-model-v1"
+docker run --rm --init --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=256m --mount "type=bind,source=$($PWD.Path),target=/workspace" tigusigalpa/ai-kit:1.10.1 install /workspace --protect-model "provider/custom-model-v1"
 ```
 
 Replace the example with your model name/ID; repeat with `--apply --check` to save and update managed helpers. Reload the client. To enable the three built-in families, use `--model-switching-enabled true --model-switching-exceptions astra fable k3.1`. `--model-switching-exceptions none` clears the list deliberately.
@@ -77,19 +85,19 @@ For a read-only one-call advice guard, use `route "Investigate the regression" -
 Docker must be running with Linux-container support.
 
 ```sh
-docker pull tigusigalpa/ai-kit:1.10.0
+docker pull tigusigalpa/ai-kit:1.10.1
 ```
 
 Check the CLI version and help:
 
 ```sh
-docker run --rm --init --network none --read-only tigusigalpa/ai-kit:1.10.0 --version
+docker run --rm --init --network none --read-only tigusigalpa/ai-kit:1.10.1 --version
 
 docker run --rm --init --network none --read-only \
   --cap-drop ALL \
   --security-opt no-new-privileges \
   --tmpfs /tmp:rw,nosuid,nodev,size=256m \
-  tigusigalpa/ai-kit:1.10.0 --help
+  tigusigalpa/ai-kit:1.10.1 --help
 ```
 
 Arguments after the image name go directly to `aikit`. Running the image without arguments displays CLI help.
@@ -102,7 +110,7 @@ Choose an existing application directory. Run as an ordinary host user so the fo
 
 ```bash
 app_path="$(cd /absolute/path/to/my-app && pwd)"
-image="tigusigalpa/ai-kit:1.10.0"
+image="tigusigalpa/ai-kit:1.10.1"
 
 runtime=(
   --rm --init
@@ -159,7 +167,7 @@ Use an existing application folder accessible to Docker Desktop.
 
 ```powershell
 $appPath = (Resolve-Path -LiteralPath 'C:\Projects\my-app').Path
-$image = 'tigusigalpa/ai-kit:1.10.0'
+$image = 'tigusigalpa/ai-kit:1.10.1'
 
 $runtime = @(
     '--rm', '--init',

@@ -73,13 +73,17 @@ class AikitCliTests(unittest.TestCase):
             self.assertEqual(aikit_cli.main(["adapters", "report"]), 0)
         self.assertIn('"client": "codex"', output.getvalue())
 
-    def test_loader_prefers_installed_package_module(self):
+    def test_loader_uses_package_modules_only_inside_the_package(self):
         import types
         package_module = types.ModuleType("aikit.scripts.install")
         package_module.main = lambda argv=None: 0
         with mock.patch.dict(sys.modules, {"aikit.scripts.install": package_module}):
-            self.assertIs(aikit_cli._load("install"), package_module)
-        self.assertTrue(callable(aikit_cli._load("install").main))
+            with mock.patch.object(aikit_cli, "__package__", "aikit"):
+                self.assertIs(aikit_cli._load("install"), package_module)
+            # A source checkout must not run an installed package of another version.
+            checkout = aikit_cli._load("install")
+        self.assertIsNot(checkout, package_module)
+        self.assertEqual(Path(checkout.__file__).resolve(), aikit_cli.ROOT / "scripts" / "install.py")
 
 
 if __name__ == "__main__":

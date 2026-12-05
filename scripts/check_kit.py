@@ -219,6 +219,12 @@ def agent_registry_links(root: Path) -> list[str]:
             if activation.CANARY_LINE not in text and not (
                     relative != "template/AGENTS.md" and activation.IMPORT.search(text)):
                 errors.append("Client entry lacks the activation canary: " + relative)
+    # A live check may only name files AI-KIT installs with the canary.
+    installed = {"AGENTS.md", *registry["entries"], *destinations}
+    for agent, evidence in sorted(registry["activation_evidence"].items()):
+        for relative in evidence["loads"]:
+            if relative not in installed:
+                errors.append(f"Activation evidence for {agent} names a file AI-KIT does not install: {relative}")
     return errors
 
 
