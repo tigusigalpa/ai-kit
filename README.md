@@ -20,7 +20,7 @@ What changed in each release: [CHANGELOG](CHANGELOG.md).
 
 **v1.10.0:** check that a client really loads AI-KIT (`ai-kit status` canary and `aikit activation`), hand a session off between clients with the `ai-kit-handoff` skill, get doctor advice on all-caps instruction absolutes, and keep upgrades clean when Git converts line endings. [Release verification and publication status](docs/V1_10_0.md).
 
-**Release in progress:** GitHub Release, Docker Hub `tigusigalpa/ai-kit:1.10.1` and owner-approved PyPI `ai-kit-python 1.10.1` are being prepared and verified. [Current status](docs/V1_10_1.md). Previously verified [v1.10.0 artifacts](docs/V1_10_0.md) remain available.
+**Published and verified:** [GitHub Release v1.10.1](https://github.com/tigusigalpa/ai-kit/releases/tag/v1.10.1), [Docker Hub `tigusigalpa/ai-kit:1.10.1`](https://hub.docker.com/r/tigusigalpa/ai-kit/tags?name=1.10.1) and owner-approved [PyPI `ai-kit-python 1.10.1`](https://pypi.org/project/ai-kit-python/1.10.1/). Public hashes, immutable image pull and fresh Python installation passed. [Verification receipts](docs/V1_10_1.md). Earlier artifacts remain intact.
 
 [Get AI-KIT](#get-ai-kit) · [Update AI-KIT](#update-ai-kit) · [Defaults](#defaults-you-should-know) · [Features](#features-at-a-glance) · [Honest boundaries](#honest-boundaries) · [Quick start](#install) · [Docs site](https://tigusigalpa.github.io/ai-kit-docs/) · [Guides](docs/guide/README.md) · [Install guide](docs/guide/INSTALL.md) · [CLI flags](docs/guide/INSTALLER_FLAGS.md) · [Windows](docs/guide/WINDOWS.md) · [Docker](docs/guide/DOCKER.md)
 

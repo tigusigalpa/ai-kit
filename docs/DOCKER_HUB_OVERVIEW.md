@@ -6,7 +6,7 @@ AI-KIT installs portable project instructions, stack profiles, client configurat
 
 The Docker image packages the installer and CLI helpers with Python, Git, templates and integration resources. You can use AI-KIT without installing Python on your host.
 
-**Release image:** `tigusigalpa/ai-kit:1.10.1` (publication in progress; see the release record).
+**Release image:** `tigusigalpa/ai-kit:1.10.1` (published and verified).
 
 **New in v1.10.1:** `aikit activation` checks the file each client was seen to load in a live check (Kimi loads AGENTS.md) and reports a client that exits with an error as `failed`. [Release and publication status](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_1.md).
 
@@ -16,7 +16,7 @@ The Docker image packages the installer and CLI helpers with Python, Git, templa
 
 **Source:** [github.com/tigusigalpa/ai-kit](https://github.com/tigusigalpa/ai-kit)
 
-**Python package:** `ai-kit-python 1.10.1` is prepared through GitHub Release checks and owner approval. Confirm availability in the [package publication record](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_1.md#pypi-publication-status).
+**Python package:** [ai-kit-python 1.10.1](https://pypi.org/project/ai-kit-python/1.10.1/) is published after owner approval; public file hashes match the validated hosted build. [Package verification](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_1.md#pypi-publication-status).
 
 ## What AI-KIT provides
 
@@ -58,12 +58,12 @@ AI-KIT installs instructions and supporting tools. Your coding client performs t
 
 ## Image verification
 
-Release verification for 1.10.1 is in progress; see the [release record](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_1.md#docker-hub-publication). Earlier tags remain unchanged and no latest tag is assigned.
+Verified on 2026-12-05: built from the clean v1.10.1 tag export and passed the offline/read-only CLI smoke with a Windows project mount, all modules, the activation canary, preservation/reruns, build-context privacy and SIGTERM with/without init. All 345 packaged files match the tagged LF source. Anonymous registry manifest/configuration and an immutable offline pull passed; earlier tags remain unchanged and no latest tag is assigned. [Release verification](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_1.md#docker-hub-publication).
 
-Immutable pull of the verified 1.10.0 image (replaced by the 1.10.1 digest after registry read-back):
+Immutable pull:
 
 ```sh
-docker pull tigusigalpa/ai-kit@sha256:86b204a535c07c04f4ccfc982c5ae1e02d67b55c346fe4406506f8695b2450ae
+docker pull tigusigalpa/ai-kit@sha256:69440d8ae68e0d93e7512ae74b2e6b56565ca9991f8c7520414189ff186d5439
 ```
 
 Model controls are instruction/configuration controls, not a platform model lock. Live client activation runs, model/scanner execution and performance trials are separate from image checks.
