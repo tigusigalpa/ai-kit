@@ -6,7 +6,7 @@ AI-KIT installs portable project instructions, stack profiles, client configurat
 
 The Docker image packages the installer and CLI helpers with Python, Git, templates and integration resources. You can use AI-KIT without installing Python on your host.
 
-**Release image:** `tigusigalpa/ai-kit:1.10.0` (publication in progress; see the release record).
+**Release image:** `tigusigalpa/ai-kit:1.10.0` (published and verified).
 
 **New in v1.10.0:** an activation canary in every client entry and `aikit activation` to check that a client really loads AI-KIT, the `ai-kit-handoff` session handoff skill, doctor advice on all-caps instruction absolutes, and line-ending-tolerant upgrades. [Release and publication status](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md).
 
@@ -14,7 +14,7 @@ The Docker image packages the installer and CLI helpers with Python, Git, templa
 
 **Source:** [github.com/tigusigalpa/ai-kit](https://github.com/tigusigalpa/ai-kit)
 
-**Python package:** `ai-kit-python 1.10.0` is prepared through GitHub Release checks and owner approval. Confirm availability in the [package publication record](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md#pypi-publication-status).
+**Python package:** [ai-kit-python 1.10.0](https://pypi.org/project/ai-kit-python/1.10.0/) is published after owner approval; public file hashes match the validated hosted build. [Package verification](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md#pypi-publication-status).
 
 ## What AI-KIT provides
 
@@ -50,12 +50,12 @@ AI-KIT installs instructions and supporting tools. Your coding client performs t
 
 ## Image verification
 
-Release verification for 1.10.0 is in progress; see the [release record](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md#docker-hub-publication). Earlier tags remain unchanged and no latest tag is assigned.
+Verified on 2026-12-04: built from the clean v1.10.0 tag export and passed the offline/read-only CLI smoke with a Windows project mount, all modules, the activation canary, preservation/reruns, build-context privacy and SIGTERM with/without init. All 343 packaged files match the tagged LF source. Anonymous registry manifest/configuration and an immutable offline pull passed; earlier tags remain unchanged and no latest tag is assigned. [Release verification](https://github.com/tigusigalpa/ai-kit/blob/main/docs/V1_10_0.md#docker-hub-publication).
 
-Immutable pull of the verified 1.9.0 image (replaced by the 1.10.0 digest after registry read-back):
+Immutable pull:
 
 ```sh
-docker pull tigusigalpa/ai-kit@sha256:1fac612c046d3b1e7bbb4134263ac7257639fc847aecc2517275a5c8c6d08269
+docker pull tigusigalpa/ai-kit@sha256:86b204a535c07c04f4ccfc982c5ae1e02d67b55c346fe4406506f8695b2450ae
 ```
 
 Model controls are instruction/configuration controls, not a platform model lock. Live client activation runs, model/scanner execution and performance trials are separate from image checks.
