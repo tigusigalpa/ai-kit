@@ -26,7 +26,10 @@ IMPORT = re.compile(r"(?m)^\s*@AGENTS\.md\s*$")
 
 
 def client_files(name: str, registry: dict) -> list[str]:
-    """Files that a client reads at startup according to the registry; AGENTS.md is the shared entry."""
+    """Files that a client reads at startup: those a live check saw it load, else its registry entries."""
+    evidence = registry["activation_evidence"].get(name)
+    if evidence:
+        return list(evidence["loads"])
     files = sorted(entry for entry, owner in registry["entries"].items() if owner == name)
     files += sorted(destination for _source, destination in registry["optional"].get(name, []))
     return files or ["AGENTS.md"]
@@ -66,7 +69,8 @@ def report(project: Path, clients: list[str] | None = None, *, root: Path = inst
         items.append({"client": name, "installed": name in state["agents"], "files": files,
                       "canary": "ready" if files and all(value in {"present", "imported"} for value in files.values())
                       else "missing",
-                      "headless": headless, "executable": executable})
+                      "headless": headless, "executable": executable,
+                      "live_check": registry["activation_evidence"].get(name)})
     return {"project": str(target), "prompt": PROMPT, "reply": REPLY, "clients": items}
 
 
@@ -88,6 +92,13 @@ def run_client(target: Path, item: dict, *, timeout: float) -> dict:
     reply = completed.stdout.strip()
     if REPLY in reply:
         verdict = "confirmed" if headless["tools"] == "disabled" else "confirmed-with-tools"
+    elif completed.returncode != 0:
+        # A client that exits with an error (expired login, network, quota) never saw the question;
+        # its last error line is shown, but stderr never decides a verdict.
+        errors = [line.strip() for line in completed.stderr.splitlines() if line.strip()]
+        detail = f"The client exited with code {completed.returncode}"
+        return {"verdict": "failed", "exit_code": completed.returncode, "reply": reply[-400:],
+                "detail": detail + (": " + errors[-1][:300] if errors else ".")}
     else:
         verdict = "not-confirmed"
     return {"verdict": verdict, "exit_code": completed.returncode, "reply": reply[-400:]}
@@ -107,6 +118,9 @@ def render(result: dict) -> str:
         lines.append(f"{item['client']}: canary {item['canary']}" + ("" if item["installed"] else " (client not installed)"))
         for relative, value in item["files"].items():
             lines.append(f"  {relative}: {value}")
+        live = item["live_check"]
+        if live:
+            lines.append(f"  live check: {live['client']} loaded {', '.join(live['loads'])} ({live['date']})")
         headless = item["headless"]
         if headless:
             shown = " ".join(json.dumps(part) if not part or " " in part else part

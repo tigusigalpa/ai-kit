@@ -202,6 +202,23 @@ class CheckerTests(unittest.TestCase):
         path.write_text(json.dumps(data) + "\n", encoding="utf-8")
         self.assertTrue(any("Invalid agent registry" in error for error in self.check()))
 
+    def test_activation_evidence_must_name_installed_files_and_match_the_status(self):
+        path = self.root / "integrations/agents.json"
+        original = json.loads(path.read_text(encoding="utf-8"))
+        cases = [
+            ("names a file AI-KIT does not install", lambda kimi: kimi["activation_evidence"].update(loads=["NOPE.md"])),
+            ("Invalid agent registry", lambda kimi: kimi["activation_evidence"].update(loads=["../AGENTS.md"])),
+            ("Invalid agent registry", lambda kimi: kimi["activation_evidence"].update(date="today")),
+            ("Invalid agent registry", lambda kimi: kimi.pop("activation_evidence")),
+            ("Invalid agent registry", lambda kimi: kimi["documentation"].update(activation="unverified")),
+        ]
+        for expected, change in cases:
+            data = json.loads(json.dumps(original))
+            change(data["agents"]["kimi"])
+            path.write_text(json.dumps(data) + "\n", encoding="utf-8")
+            with self.subTest(expected=expected, data=data["agents"]["kimi"]):
+                self.assertTrue(any(expected in error for error in self.check()), self.check())
+
     def test_agent_registry_missing_documentation_metadata_is_reported(self):
         path = self.root / "integrations/agents.json"
         data = json.loads(path.read_text(encoding="utf-8"))

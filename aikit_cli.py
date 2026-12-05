@@ -37,11 +37,17 @@ _COMMANDS = {
 
 
 def _load(module_name: str):
-    """Prefer the installed package so modules are not duplicated as bare names."""
-    try:
-        return __import__("aikit.scripts." + module_name, fromlist=["main"])
-    except ImportError:
-        return __import__(module_name)
+    """Load a command from this copy of AI-KIT.
+
+    Inside the installed package the package modules are used, so they are not duplicated as bare names.
+    A source checkout uses its own scripts even when another version of the package is installed.
+    """
+    if __package__ == "aikit":
+        try:
+            return __import__("aikit.scripts." + module_name, fromlist=["main"])
+        except ImportError:
+            pass
+    return __import__(module_name)
 
 
 def _terminate(signum, frame) -> None:

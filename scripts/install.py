@@ -271,6 +271,7 @@ def load_agent_registry(root: Path = ROOT) -> dict:
     ignore_files: dict[str, str] = {}
     metadata: dict[str, dict] = {}
     headless: dict[str, dict] = {}
+    activation_evidence: dict[str, dict] = {}
     for name, spec in agents.items():
         if not re.fullmatch(r"[a-z][a-z0-9-]*", name):
             raise ValueError(f"Invalid agent name: {name}")
@@ -350,9 +351,27 @@ def load_agent_registry(root: Path = ROOT) -> dict:
                     or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", spec_headless["date"])):
                 raise ValueError(f"Invalid headless command for {name}")
             headless[name] = dict(spec_headless, command=list(command))
+        # A live activation check names the client version and the files it was seen to load at startup.
+        evidence = spec.get("activation_evidence")
+        if evidence is not None:
+            loads = evidence.get("loads") if isinstance(evidence, dict) else None
+            if (not isinstance(evidence, dict) or set(evidence) != {"client", "date", "loads", "method"}
+                    or not isinstance(loads, list) or not loads or len(loads) != len(set(loads))
+                    or any(not isinstance(path, str) or
+                           not re.fullmatch(r"[A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*", path) or
+                           any(part in {".", ".."} for part in path.split("/")) for path in loads)
+                    or any(not isinstance(evidence[key], str) or not evidence[key].strip()
+                           for key in ("client", "method"))
+                    or not isinstance(evidence["date"], str)
+                    or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", evidence["date"])):
+                raise ValueError(f"Invalid activation evidence for {name}")
+            activation_evidence[name] = dict(evidence, loads=list(loads))
+        if (activation == "verified") != (name in activation_evidence):
+            raise ValueError(f"Activation status and activation evidence disagree for {name}")
     return {"names": names, "entries": entries, "optional": optional,
             "skills_copies": skills_copies, "detect": detect, "scoped_rules": scoped_rules,
-            "ignore_files": ignore_files, "metadata": metadata, "headless": headless}
+            "ignore_files": ignore_files, "metadata": metadata, "headless": headless,
+            "activation_evidence": activation_evidence}
 
 
 def detect_agents(target: Path, registry: dict) -> dict[str, list[str]]:
