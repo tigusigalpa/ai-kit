@@ -2,6 +2,8 @@
 
 ## v1.10.1 (2026-12-05)
 
+- Published GitHub, Docker Hub and owner-approved PyPI; PR checks, public hashes, immutable image pull and fresh installation passed. [Receipts](docs/V1_10_1.md).
+
 - Record live activation evidence in the client registry: `activation_evidence` (client version, date, loaded files, method) is required exactly when `documentation.activation` is `verified`, and `check_kit` requires its files to be installed ones. A live `ai-kit status` check with Kimi 0.31.1 (no tool calls in its JSON transcript) showed that Kimi loads root AGENTS.md, not KIMI.md; Kimi's activation is now verified and `aikit activation` checks AGENTS.md for it. [ADR 0022](docs/adr/0022-live-activation-evidence.md), [release record](docs/V1_10_1.md).
 
 - `aikit activation --run` reports a client that exits with an error before replying (for example Codex with an expired login) as `failed` with its last error line, instead of `not-confirmed`. Standard error still never decides a verdict.
